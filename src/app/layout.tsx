@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="id" className={nunito.variable}>
       <body className="flex min-h-dvh flex-col bg-cream-dots font-sans font-bold text-ink-primary antialiased">
         <main className="flex-1">{children}</main>
-        <footer className="bg-brown-footer p-4 text-sm text-cream-border">
+        <footer className="bg-brown-footer p-4 text-sm text-cream-light">
           <p>
             Proyek penggemar, tidak resmi, tidak berafiliasi dengan
             HoYoverse/miHoYo. Seluruh hak atas game dan kontennya milik

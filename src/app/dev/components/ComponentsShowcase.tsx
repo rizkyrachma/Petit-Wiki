@@ -1,0 +1,714 @@
+"use client";
+
+import { useState } from "react";
+import {
+  AvatarPicker,
+  Badge,
+  Chip,
+  ChipList,
+  Footer,
+  FrameCard,
+  GameCard,
+  InventoryGrid,
+  ItemIcon,
+  ItemSlot,
+  ListRow,
+  NpcAvatar,
+  PillButton,
+  QualityBadge,
+  StatRow,
+  Tabs,
+  TopBar,
+  WaveDivider,
+  type FrameSlide,
+  type NavItem,
+  type TabItem,
+} from "@/components/game";
+import type { QualityKey } from "@/lib/format";
+import { DEMO_NPC_ICONS, DEMO_QUALITY_ICONS } from "../demo-icons";
+
+// Domain .invalid khusus uji gagal muat (onError) tanpa menembak CDN sungguhan.
+const BROKEN_ICON_URL = "https://icons.example.invalid/x.webp";
+
+interface DemoItem {
+  id: string;
+  name: string;
+  qualityKey: QualityKey;
+  qualityLabel: string;
+  category: string;
+  price: number | null;
+  iconUrl: string | null;
+}
+
+const DEMO_ITEMS: readonly DemoItem[] = [
+  {
+    id: "demo-1",
+    name: "Kursi Kayu Biasa",
+    qualityKey: "common",
+    qualityLabel: "Biasa",
+    category: "Dasar",
+    price: 120,
+    iconUrl: DEMO_QUALITY_ICONS.common,
+  },
+  {
+    id: "demo-2",
+    name: "Lentera Taman",
+    qualityKey: "uncommon",
+    qualityLabel: "Berkualitas",
+    category: "Dekorasi",
+    price: 260,
+    iconUrl: DEMO_QUALITY_ICONS.uncommon,
+  },
+  {
+    id: "demo-3",
+    name: "Teleskop Langit",
+    qualityKey: "rare",
+    qualityLabel: "Langka",
+    category: "Fungsional",
+    price: 540,
+    iconUrl: DEMO_QUALITY_ICONS.rare,
+  },
+  {
+    id: "demo-4",
+    name: "Lampu Bintang",
+    qualityKey: "stellar",
+    qualityLabel: "Stellar",
+    category: "Dekorasi",
+    price: 1200,
+    iconUrl: DEMO_QUALITY_ICONS.stellar,
+  },
+  {
+    id: "demo-5",
+    name: "Mahkota Planet",
+    qualityKey: "miracle",
+    qualityLabel: "Miracle",
+    category: "Khusus",
+    price: 2800,
+    iconUrl: DEMO_QUALITY_ICONS.miracle,
+  },
+  {
+    id: "demo-6",
+    name: "Benda Misterius",
+    qualityKey: "unknown",
+    qualityLabel: "Belum tercatat",
+    category: "Lainnya",
+    price: null,
+    iconUrl: DEMO_QUALITY_ICONS.unknown,
+  },
+];
+
+const DEMO_NPCS = [
+  {
+    id: "npc-koko",
+    name: "Koko",
+    role: "Penjaga Kebun",
+    birthday: "12 Mei",
+    quote: "Tanah lembap pagi ini cocok untuk menanam bibit baru.",
+    likes: "Hijau, Rotan, Pupuk, Peralatan kebun",
+    dislikes: "Logam berat, Plastik",
+    emptyPref: "",
+    iconUrl: DEMO_NPC_ICONS.npcA,
+  },
+  {
+    id: "npc-rina",
+    name: "Rina",
+    role: "Pengamat Bintang",
+    birthday: "4 Oktober",
+    quote: "Cincin planet kecil terlihat paling terang menjelang tengah malam.",
+    likes: "Biru, Teleskop, Lentera, Teh hangat",
+    dislikes: "Suara bising",
+    emptyPref: "   ",
+    iconUrl: DEMO_NPC_ICONS.npcB,
+  },
+  {
+    id: "npc-tama",
+    name: "Tama",
+    role: "Pengrajin",
+    birthday: null,
+    quote: "Kayu yang dipotong rapi membuat meja bertahan bertahun-tahun.",
+    likes: "Kayu, Kain lembut, Lampu hangat",
+    dislikes: "",
+    emptyPref: "",
+    iconUrl: BROKEN_ICON_URL,
+  },
+] as const;
+
+const DEMO_NAV_ITEMS: readonly NavItem[] = [
+  { id: "beranda", label: "Beranda", href: "#topbar" },
+  { id: "npc", label: "Tetangga", href: "#npc" },
+  { id: "item", label: "Item", href: "#kualitas-dan-ikon" },
+  { id: "panduan", label: "Panduan", href: "#tab-daftar" },
+  { id: "cari", label: "Cari", href: "#tombol-chip" },
+];
+
+const QUALITY_FILTERS: readonly { key: "all" | QualityKey; label: string }[] = [
+  { key: "all", label: "Semua" },
+  { key: "common", label: "Biasa" },
+  { key: "uncommon", label: "Berkualitas" },
+  { key: "rare", label: "Langka" },
+  { key: "stellar", label: "Stellar" },
+  { key: "miracle", label: "Miracle" },
+];
+
+export function ComponentsShowcase() {
+  const [activeNav, setActiveNav] = useState("item");
+  const [actionCount, setActionCount] = useState(0);
+  const [selectedQuality, setSelectedQuality] = useState<"all" | QualityKey>("all");
+  const [gridMode, setGridMode] = useState<"populated" | "loading" | "empty" | "error">("populated");
+  const [selectedItemId, setSelectedItemId] = useState(DEMO_ITEMS[3].id);
+  const [selectedNpcId, setSelectedNpcId] = useState<string>(DEMO_NPCS[0].id);
+  const [selectedRowTitle, setSelectedRowTitle] = useState("Pembaruan Katalog Furnitur");
+
+  const filteredItems =
+    selectedQuality === "all"
+      ? DEMO_ITEMS
+      : DEMO_ITEMS.filter((item) => item.qualityKey === selectedQuality);
+
+  const activeItem =
+    DEMO_ITEMS.find((item) => item.id === selectedItemId) ?? DEMO_ITEMS[0];
+  const activeNpc =
+    DEMO_NPCS.find((npc) => npc.id === selectedNpcId) ?? DEMO_NPCS[0];
+
+  const slides: FrameSlide[] = [
+    {
+      id: "slide-1",
+      title: "Pratinjau Dunia Malam",
+      caption: "Ilustrasi planet dan bintang buatan sendiri di dalam bingkai ganda.",
+      content: (
+        <div className="bg-night-stars flex h-full w-full items-center justify-center p-6 text-star-white">
+          <svg viewBox="0 0 220 140" className="h-32 w-48" aria-hidden="true">
+            <ellipse
+              cx="110"
+              cy="74"
+              rx="86"
+              ry="20"
+              fill="none"
+              stroke="var(--color-yellow-soft)"
+              strokeWidth="6"
+              transform="rotate(-14 110 74)"
+            />
+            <circle cx="110" cy="70" r="40" fill="var(--color-teal)" />
+            <path
+              d="M28 92 C 74 110, 146 94, 192 54"
+              fill="none"
+              stroke="var(--color-yellow-primary)"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+      ),
+    },
+    {
+      id: "slide-2",
+      title: "Pratinjau Dunia Krem",
+      caption: "Latar krem bertitik halus dengan kontras teks cokelat tua.",
+      content: (
+        <div className="bg-cream-dots flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
+          <Badge variant="leaf">Katalog</Badge>
+          <p className="text-xl font-black italic text-ink-primary">
+            Tata Letak Baca Nyaman
+          </p>
+        </div>
+      ),
+    },
+  ];
+
+  const tabItems: TabItem[] = [
+    {
+      id: "terbaru",
+      label: "Terbaru",
+      content: (
+        <div className="space-y-1">
+          <ListRow
+            category="Pembaruan"
+            date="2026-12-08"
+            title="Pembaruan Katalog Furnitur"
+            onClick={() => setSelectedRowTitle("Pembaruan Katalog Furnitur")}
+          />
+          <ListRow
+            category="Panduan"
+            date="2026-12-06"
+            title="Cara Menyusun Hadiah Favorit Tetangga untuk Pemula yang Sangat Panjang Judulnya"
+            onClick={() =>
+              setSelectedRowTitle("Cara Menyusun Hadiah Favorit Tetangga")
+            }
+          />
+          <ListRow
+            category="Catatan"
+            date="2026-12-02"
+            title="Baris Nonaktif sebagai Contoh Keadaan"
+            disabled
+            onClick={() => setSelectedRowTitle("Nonaktif")}
+          />
+        </div>
+      ),
+    },
+    {
+      id: "panduan",
+      label: "Panduan",
+      content: (
+        <div className="space-y-1">
+          <ListRow
+            category="Dasar"
+            date="2026-12-05"
+            title="Mengenal 5 Tingkat Kualitas Furnitur"
+            onClick={() => setSelectedRowTitle("Mengenal 5 Tingkat Kualitas Furnitur")}
+          />
+        </div>
+      ),
+    },
+    {
+      id: "arsip",
+      label: "Arsip",
+      disabled: true,
+      content: <p className="text-sm text-ink-secondary">Belum tersedia.</p>,
+    },
+  ];
+
+  return (
+    <div className="bg-cream-dots text-ink-primary">
+      <section id="topbar" className="bg-night-stars px-4 pt-6 pb-8 text-star-white sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-6xl space-y-6">
+          <TopBar
+            items={DEMO_NAV_ITEMS}
+            activeId={activeNav}
+            onSelect={setActiveNav}
+            actionLabel="Cari Cepat"
+            onAction={() => setActionCount((c) => c + 1)}
+            embedded
+          />
+
+          <div className="space-y-3 pt-2">
+            <Badge variant="teal">Khusus Pengembangan</Badge>
+            <h1 className="text-3xl font-black italic tracking-tight sm:text-5xl">
+              Pratinjau Komponen Petit Wiki
+            </h1>
+            <div className="divider-dotted-night max-w-2xl" aria-hidden="true" />
+            <p className="max-w-2xl text-base leading-relaxed text-cream-light">
+              Seluruh komponen bergaya game menggunakan data contoh buatan sendiri
+              (tanpa URL atau gambar asli). Menu aktif saat ini: {activeNav}.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <WaveDivider variant="night-to-cream" />
+
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 lg:px-10">
+        <section id="kualitas-dan-ikon" className="space-y-6">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-black italic sm:text-3xl">
+              QualityBadge, ItemSlot, dan Tiga Keadaan Ikon
+            </h2>
+            <div className="divider-dotted-cream" aria-hidden="true" />
+          </div>
+
+          <GameCard className="space-y-5">
+            <div className="space-y-2">
+              <h3 className="text-lg font-extrabold italic">
+                QualityBadge (Lengkap dan Mode Ringkas)
+              </h3>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {DEMO_ITEMS.map((item) => (
+                  <QualityBadge
+                    key={item.id}
+                    qualityKey={item.qualityKey}
+                    label={item.qualityLabel}
+                  />
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {DEMO_ITEMS.map((item) => (
+                  <QualityBadge
+                    key={`${item.id}-compact`}
+                    qualityKey={item.qualityKey}
+                    label={item.qualityLabel}
+                    compact
+                  />
+                ))}
+              </div>
+              <p className="text-sm text-ink-secondary">
+                Mode ringkas tetap menyertakan label lengkap lewat teks aksesibel
+                (sr-only), dan label lengkap tampil penuh di panel detail.
+              </p>
+            </div>
+
+            <div className="divider-dotted-cream" aria-hidden="true" />
+
+            <div className="space-y-3">
+              <h3 className="text-lg font-extrabold italic">
+                Tiga Keadaan Ikon (Ukuran dan Bingkai Tetap Tanpa Pergeseran)
+              </h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="flex flex-col items-center gap-2 rounded-card bg-cream-bg/70 p-4">
+                  <p className="text-sm font-extrabold text-ink-secondary">
+                    1. Memuat
+                  </p>
+                  <ItemSlot
+                    name="Lentera Memuat"
+                    iconUrl={DEMO_QUALITY_ICONS.rare}
+                    qualityKey="rare"
+                    qualityLabel="Langka"
+                    size="lg"
+                    forceIconState="loading"
+                  />
+                </div>
+                <div className="flex flex-col items-center gap-2 rounded-card bg-cream-bg/70 p-4">
+                  <p className="text-sm font-extrabold text-ink-secondary">
+                    2. Berhasil
+                  </p>
+                  <ItemSlot
+                    name="Lampu Bintang"
+                    iconUrl={DEMO_QUALITY_ICONS.stellar}
+                    qualityKey="stellar"
+                    qualityLabel="Stellar"
+                    size="lg"
+                  />
+                </div>
+                <div className="flex flex-col items-center gap-2 rounded-card bg-cream-bg/70 p-4">
+                  <p className="text-sm font-extrabold text-ink-secondary">
+                    3. Gagal
+                  </p>
+                  <ItemSlot
+                    name="Ikon Rusak"
+                    iconUrl={BROKEN_ICON_URL}
+                    qualityKey="miracle"
+                    qualityLabel="Miracle"
+                    size="lg"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="divider-dotted-cream" aria-hidden="true" />
+
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="space-y-3 lg:col-span-2">
+                <h3 className="text-lg font-extrabold italic">
+                  Semua Tingkat Kualitas pada ItemSlot (Ketuk untuk Detail)
+                </h3>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {DEMO_ITEMS.map((item) => (
+                    <ItemSlot
+                      key={item.id}
+                      name={item.name}
+                      iconUrl={item.iconUrl}
+                      qualityKey={item.qualityKey}
+                      qualityLabel={item.qualityLabel}
+                      size="lg"
+                      selected={item.id === activeItem.id}
+                      onClick={() => setSelectedItemId(item.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-card bg-cream-bg/80 p-4">
+                <div className="flex items-center gap-3 pb-3">
+                  <ItemIcon
+                    src={activeItem.iconUrl}
+                    name={activeItem.name}
+                    size="md"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-lg font-black italic">
+                      {activeItem.name}
+                    </p>
+                    <QualityBadge
+                      qualityKey={activeItem.qualityKey}
+                      label={activeItem.qualityLabel}
+                    />
+                  </div>
+                </div>
+                <dl>
+                  <StatRow label="Kategori" value={activeItem.category} />
+                  <StatRow
+                    label="Harga Beli"
+                    value={activeItem.price !== null ? `${activeItem.price} Koin` : null}
+                  />
+                  <StatRow
+                    label="Kualitas"
+                    value={activeItem.qualityLabel}
+                  />
+                </dl>
+              </div>
+            </div>
+          </GameCard>
+        </section>
+      </div>
+
+      <section
+        id="inventory-grid"
+        className="bg-block-honey px-4 py-10 text-ink-primary sm:px-6 lg:px-10"
+      >
+        <div className="mx-auto max-w-6xl space-y-5">
+          <div className="space-y-2">
+            <Badge variant="teal">Blok Warna: Madu</Badge>
+            <h2 className="text-2xl font-black italic sm:text-3xl">
+              InventoryGrid dan Filter Kualitas
+            </h2>
+            <div className="divider-dotted-cream" aria-hidden="true" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {QUALITY_FILTERS.map((filter) => (
+              <Chip
+                key={filter.key}
+                active={selectedQuality === filter.key}
+                onClick={() => {
+                  setSelectedQuality(filter.key);
+                  setGridMode("populated");
+                }}
+              >
+                {filter.label}
+              </Chip>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <PillButton
+              variant={gridMode === "populated" ? "primary" : "cream"}
+              onClick={() => setGridMode("populated")}
+            >
+              Terisi
+            </PillButton>
+            <PillButton
+              variant={gridMode === "loading" ? "primary" : "cream"}
+              onClick={() => setGridMode("loading")}
+            >
+              Memuat
+            </PillButton>
+            <PillButton
+              variant={gridMode === "empty" ? "primary" : "cream"}
+              onClick={() => setGridMode("empty")}
+            >
+              Kosong
+            </PillButton>
+            <PillButton
+              variant={gridMode === "error" ? "primary" : "cream"}
+              onClick={() => setGridMode("error")}
+            >
+              Galat
+            </PillButton>
+          </div>
+
+          <InventoryGrid
+            loading={gridMode === "loading"}
+            empty={gridMode === "empty" || filteredItems.length === 0}
+            error={
+              gridMode === "error"
+                ? "Contoh tampilan galat yang jelas tanpa menyalahkan pengguna."
+                : null
+            }
+            onRetry={() => setGridMode("populated")}
+          >
+            {filteredItems.map((item) => (
+              <ItemSlot
+                key={item.id}
+                name={item.name}
+                iconUrl={item.iconUrl}
+                qualityKey={item.qualityKey}
+                qualityLabel={item.qualityLabel}
+                compactQuality
+                size="sm"
+                onClick={() => setSelectedItemId(item.id)}
+              />
+            ))}
+          </InventoryGrid>
+        </div>
+      </section>
+
+      <section
+        id="tombol-chip"
+        className="bg-block-teal px-4 py-10 text-star-white sm:px-6 lg:px-10"
+      >
+        <div className="mx-auto max-w-6xl space-y-6">
+          <div className="space-y-2">
+            <Badge variant="yellow">Blok Warna: Teal</Badge>
+            <h2 className="text-2xl font-black italic sm:text-3xl">
+              PillButton, Badge, ChipList, StatRow, dan GameCard
+            </h2>
+            <p className="max-w-2xl text-base font-extrabold text-star-white">
+              Blok teal memakai teks putih tebal atau besar agar kontras tetap aman
+              di atas ambang WCAG AA.
+            </p>
+            <div className="divider-dotted-night" aria-hidden="true" />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <GameCard className="space-y-4">
+              <h3 className="text-lg font-extrabold italic">
+                PillButton (Aksi Terhitung: {actionCount})
+              </h3>
+              <div className="flex flex-wrap items-center gap-3">
+                <PillButton
+                  variant="primary"
+                  onClick={() => setActionCount((c) => c + 1)}
+                >
+                  Tombol Utama
+                </PillButton>
+                <PillButton
+                  variant="cream"
+                  onClick={() => setActionCount((c) => c + 1)}
+                >
+                  Lihat Selengkapnya
+                </PillButton>
+                <PillButton
+                  variant="dark"
+                  onClick={() => setActionCount((c) => c + 1)}
+                >
+                  Aksi Sekunder
+                </PillButton>
+                <PillButton
+                  variant="icon"
+                  aria-label="Kembali ke atas"
+                  href="#topbar"
+                >
+                  <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true">
+                    <path fill="currentColor" d="M10 4l6 8H4l6-8z" />
+                  </svg>
+                </PillButton>
+                <PillButton variant="primary" disabled>
+                  Nonaktif
+                </PillButton>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <Badge variant="teal">Peran</Badge>
+                <Badge variant="leaf">Tanaman</Badge>
+                <Badge variant="orange">Baru</Badge>
+                <Badge variant="yellow">Sorotan</Badge>
+                <Badge variant="cream">Netral</Badge>
+              </div>
+            </GameCard>
+
+            <div className="space-y-5">
+              <GameCard layered className="space-y-4">
+                <h3 className="text-lg font-extrabold italic">
+                  ChipList (Memakai splitList)
+                </h3>
+                <ChipList
+                  title="Juga menyukai"
+                  text="Hitam, Putih, Hidangan buah, Sandal"
+                />
+                <ChipList
+                  title="Gaya rumah favorit"
+                  text="Kayu, kuning jingga"
+                />
+                <ChipList title="Kelompok Kosong (Harus Tersembunyi)" text=" , , " />
+              </GameCard>
+
+              <dl className="px-2">
+                <StatRow label="Contoh Relasi" value="Disukai 3 Tetangga" tone="teal" />
+                <StatRow label="Resep Terkait" value={null} tone="teal" />
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-10">
+        <section id="tab-daftar" className="grid gap-8 lg:grid-cols-2">
+          <div className="min-w-0 space-y-4">
+            <h2 className="text-2xl font-black italic sm:text-3xl">
+              FrameCard (Carousel)
+            </h2>
+            <FrameCard slides={slides} />
+          </div>
+
+          <div className="min-w-0 space-y-4">
+            <h2 className="text-2xl font-black italic sm:text-3xl">
+              Tabs dan ListRow
+            </h2>
+            <GameCard className="space-y-4">
+              <Tabs items={tabItems} />
+              <p className="text-sm font-bold text-ink-secondary">
+                Baris terpilih: {selectedRowTitle}
+              </p>
+            </GameCard>
+          </div>
+        </section>
+      </div>
+
+      <WaveDivider variant="cream-to-night" />
+
+      <section id="npc" className="bg-night-stars px-4 py-10 text-star-white sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-6xl space-y-6">
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="min-w-0 space-y-4">
+              <h2 className="text-4xl font-black italic sm:text-5xl">
+                {activeNpc.name}
+              </h2>
+              <Badge variant="teal">{activeNpc.role}</Badge>
+              <div className="divider-dotted-night" aria-hidden="true" />
+              <p className="text-base leading-relaxed text-cream-light">
+                {activeNpc.quote}
+              </p>
+              <dl className="max-w-md">
+                <StatRow
+                  label="Ulang Tahun"
+                  value={activeNpc.birthday}
+                  tone="night"
+                />
+                <StatRow
+                  label="Status Ikon"
+                  value={
+                    activeNpc.id === "npc-tama"
+                      ? "URL .invalid (placeholder inisial)"
+                      : "SVG Data URI contoh"
+                  }
+                  tone="night"
+                />
+              </dl>
+              <AvatarPicker
+                options={DEMO_NPCS.map((npc) => ({
+                  id: npc.id,
+                  name: npc.name,
+                  iconUrl: npc.iconUrl,
+                }))}
+                selectedId={activeNpc.id}
+                onSelect={setSelectedNpcId}
+              />
+            </div>
+
+            <div className="flex flex-col items-center gap-4">
+              <NpcAvatar
+                src={activeNpc.iconUrl}
+                name={activeNpc.name}
+                size="lg"
+                selected
+              />
+              <GameCard className="w-full max-w-md space-y-3">
+                <ChipList title="Juga menyukai" text={activeNpc.likes} />
+                <ChipList title="Juga tidak menyukai" text={activeNpc.dislikes} />
+                <ChipList title="Kosong" text={activeNpc.emptyPref} />
+              </GameCard>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <WaveDivider variant="night-to-cream" />
+
+      <section
+        id="footer-preview"
+        className="mx-auto max-w-6xl space-y-4 px-4 py-10 sm:px-6 lg:px-10"
+      >
+        <h2 className="text-2xl font-black italic sm:text-3xl">
+          Komponen Footer (Pratinjau)
+        </h2>
+        <div className="overflow-hidden rounded-card shadow-card">
+          <Footer
+            fromSurface="cream"
+            links={[
+              { label: "TopBar", href: "#topbar" },
+              { label: "Kualitas", href: "#kualitas-dan-ikon" },
+              { label: "Tetangga", href: "#npc" },
+            ]}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}

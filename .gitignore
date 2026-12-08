@@ -1,5 +1,6 @@
 # Aturan proyek
 docs/reference/
+docs/screenshots/
 .agents/skills/antislop/
 
 # Dependensi dan build Next.js / TypeScript

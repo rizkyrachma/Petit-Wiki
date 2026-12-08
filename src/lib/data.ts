@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 import {
-  ALLOWED_IMAGE_DOMAINS,
   compareByNumericId,
   getShardFileNames,
   type SyncKind,
@@ -18,12 +17,25 @@ import {
   forageListSchema,
   type Furniture,
   furnitureListSchema,
-  type LocalizedText,
   type Neighbor,
   neighborListSchema,
   type Recipe,
   recipeListSchema,
 } from "@/lib/schema";
+
+export {
+  type FactLike,
+  formatFactValue,
+  getFactValue,
+  getIconUrl,
+  getInitials,
+  getQuality,
+  type QualityInfo,
+  type QualityKey,
+  splitList,
+  t,
+  UNRECORDED_LABEL,
+} from "@/lib/format";
 
 export type WikiEntry =
   | Neighbor
@@ -33,36 +45,6 @@ export type WikiEntry =
   | Critter
   | Crop;
 
-export type QualityKey =
-  | "common"
-  | "uncommon"
-  | "rare"
-  | "stellar"
-  | "miracle"
-  | "unknown";
-
-export interface QualityInfo {
-  key: QualityKey;
-  label: string;
-}
-
-export interface FactLike<T> {
-  game?: T | null;
-  override?: T | null;
-  value: T | null;
-}
-
-export const UNRECORDED_LABEL = "Belum tercatat";
-
-const QUALITY_KEY_MAP = new Map<string, Exclude<QualityKey, "unknown">>([
-  ["common", "common"],
-  ["uncommon", "uncommon"],
-  ["rare", "rare"],
-  ["stellar", "stellar"],
-  ["miracle", "miracle"],
-]);
-
-const ALLOWED_DOMAIN_SET = new Set<string>(ALLOWED_IMAGE_DOMAINS);
 const DATA_DIR = path.join(process.cwd(), "data");
 
 const kindCache = new Map<SyncKind, WikiEntry[]>();
@@ -154,88 +136,4 @@ export function getNeighborBySlug(slug: string): Neighbor | null {
 
 export function getFurnitureBySlug(slug: string): Furniture | null {
   return getFurniture().find((item) => item.slug === slug) ?? null;
-}
-
-export function t(
-  text: LocalizedText | null | undefined,
-  lang = "ind",
-): string {
-  if (!text) return "";
-  const preferred = text[lang];
-  if (typeof preferred === "string" && preferred.length > 0) {
-    return preferred;
-  }
-  const fallback = text.eng;
-  if (typeof fallback === "string" && fallback.length > 0) {
-    return fallback;
-  }
-  return "";
-}
-
-export function getFactValue<T>(
-  fact: FactLike<T> | null | undefined,
-): T | null {
-  return fact?.value ?? null;
-}
-
-export function formatFactValue(
-  fact: FactLike<string | number | LocalizedText> | null | undefined,
-  lang = "ind",
-): string {
-  const value = getFactValue(fact);
-  if (value === null || value === undefined) {
-    return UNRECORDED_LABEL;
-  }
-  if (typeof value === "number") {
-    return String(value);
-  }
-  if (typeof value === "string") {
-    return value.trim().length > 0 ? value : UNRECORDED_LABEL;
-  }
-  const localized = t(value, lang).trim();
-  return localized.length > 0 ? localized : UNRECORDED_LABEL;
-}
-
-export function getQuality(
-  furniture: Pick<Furniture, "extra">,
-  lang = "ind",
-): QualityInfo {
-  const qualityEntry = furniture.extra.find(
-    (item) => item.label.eng?.trim().toLowerCase() === "quality",
-  );
-  if (!qualityEntry) {
-    return { key: "unknown", label: UNRECORDED_LABEL };
-  }
-
-  const engValue = qualityEntry.value.eng?.trim().toLowerCase() ?? "";
-  const tier = QUALITY_KEY_MAP.get(engValue);
-  if (!tier) {
-    return { key: "unknown", label: UNRECORDED_LABEL };
-  }
-
-  const label = t(qualityEntry.value, lang) || UNRECORDED_LABEL;
-  return { key: tier, label };
-}
-
-export function splitList(text: string | null | undefined): string[] {
-  if (!text) return [];
-  return text
-    .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-}
-
-export function getIconUrl(
-  entry: { icon?: string | null } | null | undefined,
-): string | null {
-  const raw = entry?.icon;
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== "https:") return null;
-    if (!ALLOWED_DOMAIN_SET.has(parsed.hostname)) return null;
-    return raw;
-  } catch {
-    return null;
-  }
 }

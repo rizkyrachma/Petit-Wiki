@@ -1,0 +1,175 @@
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const SCREENSHOT_DIR = path.join(process.cwd(), "docs", "screenshots");
+
+test.describe("/dev/components pratinjau komponen", () => {
+  test("memverifikasi 3 keadaan ikon tanpa pergeseran, QualityBadge, dan interaksi semua kontrol", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        const text = msg.text();
+        const url = msg.location().url ?? "";
+        const isExpectedInvalidIcon =
+          text.includes("ERR_NAME_NOT_RESOLVED") || url.includes("example.invalid");
+        const isMissingFavicon = url.endsWith("/favicon.ico");
+        if (!isExpectedInvalidIcon && !isMissingFavicon) {
+          consoleErrors.push(`${text} (${url})`);
+        }
+      }
+    });
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/dev/components", { waitUntil: "networkidle" });
+
+    // Tidak ada em dash di teks UI (antislop R-02).
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText).not.toContain("—");
+
+    // Verifikasi 3 keadaan ikon: memuat, berhasil, gagal (.invalid -> inisial "IR") dengan ukuran sama.
+    const iconSection = page.locator("#kualitas-dan-ikon");
+    const stateCards = iconSection.locator("span[data-icon-state]");
+    await expect(stateCards.nth(0)).toHaveAttribute("data-icon-state", "loading");
+    await expect(stateCards.nth(1)).toHaveAttribute("data-icon-state", "loaded");
+    await expect(stateCards.nth(2)).toHaveAttribute("data-icon-state", "error");
+    await expect(stateCards.nth(2)).toContainText("IR");
+
+    const boxLoading = await stateCards.nth(0).boundingBox();
+    const boxLoaded = await stateCards.nth(1).boundingBox();
+    const boxError = await stateCards.nth(2).boundingBox();
+    expect(boxLoading?.width).toBe(boxLoaded?.width);
+    expect(boxLoaded?.width).toBe(boxError?.width);
+    expect(boxLoading?.height).toBe(boxLoaded?.height);
+    expect(boxLoaded?.height).toBe(boxError?.height);
+
+    // QualityBadge compact tetap menyediakan label teks aksesibel (sr-only).
+    await expect(iconSection.locator(".sr-only", { hasText: "Kualitas: Stellar" })).toBeAttached();
+
+    // Ambil screenshot 1280px untuk bagian QualityBadge, ItemSlot, dan 3 keadaan ikon.
+    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    await iconSection.scrollIntoViewIfNeeded();
+    await iconSection.screenshot({
+      path: path.join(SCREENSHOT_DIR, "dev-components-1280.png"),
+    });
+
+    // Gulir ke bagian NPC agar avatar lazy termuat sebelum tangkapan layar penuh.
+    const npcSectionForShot = page.locator("#npc");
+    await npcSectionForShot.scrollIntoViewIfNeeded();
+    await expect(
+      npcSectionForShot.locator("span[data-icon-state='loaded']").first(),
+    ).toBeVisible();
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "dev-components-full-1280.png"),
+      fullPage: true,
+    });
+
+    // Interaksi ItemSlot -> panel detail menampilkan label lengkap.
+    await iconSection.getByRole("button", { name: /Lentera Taman/ }).click();
+    await expect(iconSection).toContainText("260 Koin");
+
+    // Interaksi InventoryGrid filter & state quad.
+    const gridSection = page.locator("#inventory-grid");
+    await gridSection.getByRole("button", { name: "Miracle", exact: true }).click();
+    await expect(gridSection).toContainText("Mahkota Planet");
+    await gridSection.getByRole("button", { name: "Memuat" }).click();
+    await expect(gridSection.getByRole("status")).toBeVisible();
+    await gridSection.getByRole("button", { name: "Kosong" }).click();
+    await expect(gridSection).toContainText("Belum ada item");
+    await gridSection.getByRole("button", { name: "Galat" }).click();
+    await expect(gridSection.getByRole("alert")).toBeVisible();
+    await gridSection.getByRole("button", { name: "Coba Lagi" }).click();
+    await expect(gridSection).toContainText("Mahkota Planet");
+
+    // Interaksi PillButton & ChipList (kelompok kosong tersembunyi).
+    const buttonSection = page.locator("#tombol-chip");
+    await buttonSection.getByRole("button", { name: "Tombol Utama" }).click();
+    await expect(buttonSection).toContainText("Aksi Terhitung: 1");
+    await expect(buttonSection.getByRole("button", { name: "Nonaktif" })).toBeDisabled();
+    await expect(buttonSection).not.toContainText("Kelompok Kosong");
+
+    // Interaksi FrameCard & Tabs & ListRow.
+    const tabSection = page.locator("#tab-daftar");
+    await tabSection.getByRole("button", { name: "Slide berikutnya" }).click();
+    await expect(tabSection).toContainText("Pratinjau Dunia Krem");
+    await tabSection.getByRole("tab", { name: "Panduan" }).click();
+    await tabSection.getByRole("button", { name: /Mengenal 5 Tingkat Kualitas/ }).click();
+    await expect(tabSection).toContainText("Baris terpilih: Mengenal 5 Tingkat Kualitas Furnitur");
+
+    // Interaksi AvatarPicker (termasuk NPC berikon .invalid -> inisial "TA", lalu kembali ke Koko).
+    const npcSection = page.locator("#npc");
+    await npcSection.getByRole("button", { name: /Rina/ }).click();
+    await expect(npcSection.getByRole("heading", { name: "Rina" })).toBeVisible();
+    await npcSection.getByRole("button", { name: /Tama/ }).click();
+    await expect(npcSection.getByRole("heading", { name: "Tama" })).toBeVisible();
+    await expect(npcSection).toContainText("TA");
+    await npcSection.getByRole("button", { name: /Koko/ }).click();
+    await expect(npcSection.getByRole("heading", { name: "Koko" })).toBeVisible();
+    await expect(
+      npcSection.locator("span[data-icon-state='loaded']").first(),
+    ).toBeVisible();
+
+    // Interaksi TopBar desktop.
+    await page.locator("#topbar nav[aria-label='Navigasi utama']").getByRole("link", { name: "Tetangga" }).click();
+    await expect(page.locator("#topbar")).toContainText("Menu aktif saat ini: npc");
+
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("memverifikasi responsif tanpa gulir horizontal (360-1440px, potret dan lanskap) dan screenshot 360px", async ({
+    page,
+  }) => {
+    const viewports = [
+      { label: "360-potret", width: 360, height: 800 },
+      { label: "360-lanskap", width: 640, height: 360 },
+      { label: "390-potret", width: 390, height: 844 },
+      { label: "390-lanskap", width: 844, height: 390 },
+      { label: "768", width: 768, height: 1024 },
+      { label: "1024", width: 1024, height: 768 },
+      { label: "1280", width: 1280, height: 800 },
+      { label: "1440", width: 1440, height: 900 },
+    ];
+
+    await page.goto("/dev/components", { waitUntil: "networkidle" });
+
+    for (const vp of viewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(
+        overflow.scrollWidth,
+        `Overflow horizontal pada ${vp.label} (${vp.width}x${vp.height})`,
+      ).toBeLessThanOrEqual(overflow.clientWidth);
+
+      if (vp.label === "360-potret") {
+        // Uji menu lipat ponsel buka & tutup dengan Escape.
+        const menuBtn = page.getByRole("button", { name: "Buka menu navigasi" });
+        await menuBtn.click();
+        await expect(page.locator("nav[aria-label='Menu lipat ponsel']")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.locator("nav[aria-label='Menu lipat ponsel']")).toBeHidden();
+
+        // Ambil screenshot 360px bagian QualityBadge, ItemSlot, dan 3 keadaan ikon + halaman penuh.
+        fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+        const iconSection = page.locator("#kualitas-dan-ikon");
+        await iconSection.scrollIntoViewIfNeeded();
+        await iconSection.screenshot({
+          path: path.join(SCREENSHOT_DIR, "dev-components-360.png"),
+        });
+        const npcSectionMobile = page.locator("#npc");
+        await npcSectionMobile.scrollIntoViewIfNeeded();
+        await expect(
+          npcSectionMobile.locator("span[data-icon-state='loaded']").first(),
+        ).toBeVisible();
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "dev-components-full-360.png"),
+          fullPage: true,
+        });
+      }
+    }
+  });
+});

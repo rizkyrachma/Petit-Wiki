@@ -14,7 +14,7 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
    - `--border-frame`: `8px`
 3. **Tekstur titik latar krem (`bg-cream-dots`)**: `DESIGN.md` menyebut pola titik halus tanpa ukuran piksel/jarak eksak. Asumsi awal memakai dua lapis `radial-gradient` berukuran `1.25px` pada grid `20px x 20px` bergeser `10px`.
 4. **Garis titik pemisah (`divider-dotted-cream`, `divider-dotted-night`)**: ukuran titik tengah `3px` dengan jarak `10px` dan titik ujung `6px`.
-5. **Status warna**: seluruh nilai hex warna diambil langsung dari tabel estimasi di `docs/DESIGN.md` bagian 3 dan masih perlu diperbarui bila dilakukan sampling eyedropper final.
+5. **Status warna**: seluruh nilai hex warna diambil langsung dari tabel estimasi di `docs/DESIGN.md` bagian 3 dan 6.10 (termasuk tint kotak ikon Kualitas yang dipekatkan satu tingkat agar jelas di atas kartu krem `#F5F0E1`: `common #E6DAC0`, `uncommon #CBE2C1`, `rare #C2D8F5`, `stellar #D6C5F0`, `miracle #FFE18C`, `unknown #DFD8C6`) dan masih perlu diperbarui bila dilakukan sampling eyedropper final.
 
 ## Data API dan Skema Zod (`src/lib/schema.ts`)
 
