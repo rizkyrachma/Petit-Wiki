@@ -9,6 +9,7 @@ export interface NavItem {
 }
 
 export interface TopBarProps {
+  id?: string;
   items: readonly NavItem[];
   activeId: string;
   onSelect?: (id: string) => void;
@@ -20,6 +21,7 @@ export interface TopBarProps {
 }
 
 export function TopBar({
+  id,
   items,
   activeId,
   onSelect,
@@ -49,11 +51,12 @@ export function TopBar({
   };
 
   return (
-    <div className={className}>
+    <>
       <header
+        id={id}
         className={`${
           embedded ? "relative" : "sticky top-0 z-30"
-        } w-full rounded-b-nav bg-brown-nav text-star-white shadow-[0_6px_0_rgba(58,47,41,0.22)]`}
+        } w-full rounded-b-nav bg-brown-nav text-star-white shadow-[0_6px_0_rgba(58,47,41,0.22)] ${className}`.trim()}
       >
         <div className="mx-auto flex min-h-18 max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:min-h-22 lg:px-8">
           <a
@@ -208,6 +211,6 @@ export function TopBar({
           })}
         </ul>
       </nav>
-    </div>
+    </>
   );
 }

@@ -6,7 +6,6 @@ import {
   Badge,
   Chip,
   ChipList,
-  Footer,
   FrameCard,
   GameCard,
   InventoryGrid,
@@ -268,35 +267,36 @@ export function ComponentsShowcase() {
 
   return (
     <div className="bg-cream-dots text-ink-primary">
-      <section id="topbar" className="bg-night-stars px-4 pt-6 pb-8 text-star-white sm:px-6 lg:px-10">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <TopBar
-            items={DEMO_NAV_ITEMS}
-            activeId={activeNav}
-            onSelect={setActiveNav}
-            actionLabel="Cari Cepat"
-            onAction={() => setActionCount((c) => c + 1)}
-            embedded
-          />
+      <TopBar
+        id="topbar"
+        items={DEMO_NAV_ITEMS}
+        activeId={activeNav}
+        onSelect={setActiveNav}
+        actionLabel="Cari Cepat"
+        onAction={() => setActionCount((c) => c + 1)}
+      />
 
-          <div className="space-y-3 pt-2">
-            <Badge variant="teal">Khusus Pengembangan</Badge>
-            <h1 className="text-3xl font-black italic tracking-tight sm:text-5xl">
-              Pratinjau Komponen Petit Wiki
-            </h1>
-            <div className="divider-dotted-night max-w-2xl" aria-hidden="true" />
-            <p className="max-w-2xl text-base leading-relaxed text-cream-light">
-              Seluruh komponen bergaya game menggunakan data contoh buatan sendiri
-              (tanpa URL atau gambar asli). Menu aktif saat ini: {activeNav}.
-            </p>
-          </div>
+      <section
+        id="topbar-intro"
+        className="bg-night-stars -mt-18 px-4 pt-24 pb-8 text-star-white sm:px-6 lg:-mt-22 lg:px-10 lg:pt-28"
+      >
+        <div className="mx-auto max-w-6xl space-y-3">
+          <Badge variant="teal">Khusus Pengembangan</Badge>
+          <h1 className="text-3xl font-black italic tracking-tight sm:text-5xl">
+            Pratinjau Komponen Petit Wiki
+          </h1>
+          <div className="divider-dotted-night max-w-2xl" aria-hidden="true" />
+          <p className="max-w-2xl text-base leading-relaxed text-cream-light">
+            Seluruh komponen bergaya game menggunakan data contoh buatan sendiri
+            (tanpa URL atau gambar asli). Menu aktif saat ini: {activeNav}.
+          </p>
         </div>
       </section>
 
       <WaveDivider variant="night-to-cream" />
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 lg:px-10">
-        <section id="kualitas-dan-ikon" className="space-y-6">
+        <section id="kualitas-dan-ikon" className="scroll-mt-24 space-y-6">
           <div className="space-y-2">
             <h2 className="text-2xl font-black italic sm:text-3xl">
               QualityBadge, ItemSlot, dan Tiga Keadaan Ikon
@@ -633,7 +633,7 @@ export function ComponentsShowcase() {
 
       <WaveDivider variant="cream-to-night" />
 
-      <section id="npc" className="bg-night-stars px-4 py-10 text-star-white sm:px-6 lg:px-10">
+      <section id="npc" className="bg-night-stars px-4 pt-10 pb-24 text-star-white sm:px-6 sm:pb-28 lg:px-10">
         <div className="mx-auto max-w-6xl space-y-6">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <div className="min-w-0 space-y-4">
@@ -686,27 +686,6 @@ export function ComponentsShowcase() {
               </GameCard>
             </div>
           </div>
-        </div>
-      </section>
-
-      <WaveDivider variant="night-to-cream" />
-
-      <section
-        id="footer-preview"
-        className="mx-auto max-w-6xl space-y-4 px-4 py-10 sm:px-6 lg:px-10"
-      >
-        <h2 className="text-2xl font-black italic sm:text-3xl">
-          Komponen Footer (Pratinjau)
-        </h2>
-        <div className="overflow-hidden rounded-card shadow-card">
-          <Footer
-            fromSurface="cream"
-            links={[
-              { label: "TopBar", href: "#topbar" },
-              { label: "Kualitas", href: "#kualitas-dan-ikon" },
-              { label: "Tetangga", href: "#npc" },
-            ]}
-          />
         </div>
       </section>
     </div>

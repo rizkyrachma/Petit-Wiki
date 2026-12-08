@@ -208,7 +208,7 @@ export default function DevTokensPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 pt-10 pb-24 sm:px-6 lg:px-10">
         <section id="warna" className="space-y-6">
           <div className="space-y-2">
             <h2 className="text-2xl font-black italic sm:text-3xl">Warna</h2>

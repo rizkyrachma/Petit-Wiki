@@ -2,7 +2,8 @@ export type WaveDividerVariant =
   | "night-to-cream"
   | "cream-to-night"
   | "cream-to-footer"
-  | "night-to-footer";
+  | "night-to-footer"
+  | "transparent-to-footer";
 
 export interface WaveDividerProps {
   variant: WaveDividerVariant;
@@ -24,6 +25,10 @@ const COLORS: Record<WaveDividerVariant, { top: string; bottom: string }> = {
   },
   "night-to-footer": {
     top: "var(--color-night-bottom)",
+    bottom: "var(--color-brown-footer)",
+  },
+  "transparent-to-footer": {
+    top: "transparent",
     bottom: "var(--color-brown-footer)",
   },
 };

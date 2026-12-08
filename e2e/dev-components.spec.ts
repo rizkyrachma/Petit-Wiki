@@ -29,6 +29,19 @@ test.describe("/dev/components pratinjau komponen", () => {
     const bodyText = await page.locator("body").innerText();
     expect(bodyText).not.toContain("—");
 
+    // Verifikasi navbar menempel penuh di atas (tidak floating) dan tetap sticky saat digulir.
+    const header = page.locator("header#topbar");
+    const boxTop = await header.boundingBox();
+    expect(boxTop?.x).toBe(0);
+    expect(boxTop?.y).toBe(0);
+    expect(boxTop?.width).toBe(1280);
+
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    const boxScrolled = await header.boundingBox();
+    expect(boxScrolled?.x).toBe(0);
+    expect(boxScrolled?.y).toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
     // Verifikasi 3 keadaan ikon: memuat, berhasil, gagal (.invalid -> inisial "IR") dengan ukuran sama.
     const iconSection = page.locator("#kualitas-dan-ikon");
     const stateCards = iconSection.locator("span[data-icon-state]");
@@ -55,12 +68,13 @@ test.describe("/dev/components pratinjau komponen", () => {
       path: path.join(SCREENSHOT_DIR, "dev-components-1280.png"),
     });
 
-    // Gulir ke bagian NPC agar avatar lazy termuat sebelum tangkapan layar penuh.
+    // Gulir ke bagian NPC agar avatar lazy termuat, lalu kembali ke atas untuk tangkapan layar penuh.
     const npcSectionForShot = page.locator("#npc");
     await npcSectionForShot.scrollIntoViewIfNeeded();
     await expect(
       npcSectionForShot.locator("span[data-icon-state='loaded']").first(),
     ).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "dev-components-full-1280.png"),
       fullPage: true,
@@ -112,8 +126,26 @@ test.describe("/dev/components pratinjau komponen", () => {
     ).toBeVisible();
 
     // Interaksi TopBar desktop.
-    await page.locator("#topbar nav[aria-label='Navigasi utama']").getByRole("link", { name: "Tetangga" }).click();
-    await expect(page.locator("#topbar")).toContainText("Menu aktif saat ini: npc");
+    await page.locator("header#topbar nav[aria-label='Navigasi utama']").getByRole("link", { name: "Tetangga" }).click();
+    await expect(page.locator("#topbar-intro")).toContainText("Menu aktif saat ini: npc");
+
+    // Verifikasi hanya ada satu footer dan penuh kiri-kanan sampai bawah dokumen.
+    const footers = page.locator("footer");
+    await expect(footers).toHaveCount(1);
+    const footerMetrics = await page.evaluate(() => {
+      const el = document.querySelector("footer");
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      return {
+        left: Math.round(rect.left),
+        width: Math.round(rect.width),
+        bottomInDoc: Math.round(rect.bottom + window.scrollY),
+        docHeight: Math.round(document.documentElement.scrollHeight),
+      };
+    });
+    expect(footerMetrics?.left).toBe(0);
+    expect(footerMetrics?.width).toBe(1280);
+    expect(footerMetrics?.bottomInDoc).toBe(footerMetrics?.docHeight);
 
     expect(consoleErrors).toEqual([]);
   });
@@ -146,6 +178,18 @@ test.describe("/dev/components pratinjau komponen", () => {
       ).toBeLessThanOrEqual(overflow.clientWidth);
 
       if (vp.label === "360-potret") {
+        // Verifikasi navbar menempel di atas dan sticky di ponsel 360px.
+        const mobileHeader = page.locator("header#topbar");
+        const mobileTop = await mobileHeader.boundingBox();
+        expect(mobileTop?.x).toBe(0);
+        expect(mobileTop?.y).toBe(0);
+        expect(mobileTop?.width).toBe(360);
+
+        await page.evaluate(() => window.scrollTo(0, 900));
+        const mobileScrolled = await mobileHeader.boundingBox();
+        expect(mobileScrolled?.y).toBe(0);
+        await page.evaluate(() => window.scrollTo(0, 0));
+
         // Uji menu lipat ponsel buka & tutup dengan Escape.
         const menuBtn = page.getByRole("button", { name: "Buka menu navigasi" });
         await menuBtn.click();
@@ -165,6 +209,7 @@ test.describe("/dev/components pratinjau komponen", () => {
         await expect(
           npcSectionMobile.locator("span[data-icon-state='loaded']").first(),
         ).toBeVisible();
+        await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
           path: path.join(SCREENSHOT_DIR, "dev-components-full-360.png"),
           fullPage: true,

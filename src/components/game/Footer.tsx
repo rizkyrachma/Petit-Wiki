@@ -6,22 +6,31 @@ export interface FooterLink {
 }
 
 export interface FooterProps {
-  fromSurface?: "cream" | "night";
+  fromSurface?: "transparent" | "cream" | "night";
   links?: readonly FooterLink[];
   className?: string;
 }
 
 export function Footer({
-  fromSurface = "cream",
+  fromSurface = "transparent",
   links = [],
   className = "",
 }: FooterProps) {
+  const waveVariant =
+    fromSurface === "night"
+      ? "night-to-footer"
+      : fromSurface === "cream"
+        ? "cream-to-footer"
+        : "transparent-to-footer";
+
   return (
-    <div className={className}>
-      <WaveDivider
-        variant={fromSurface === "night" ? "night-to-footer" : "cream-to-footer"}
-      />
-      <footer className="bg-brown-footer px-4 py-8 text-center text-cream-light sm:px-6">
+    <div
+      className={`relative z-10 w-full ${
+        fromSurface === "transparent" ? "-mt-10 sm:-mt-14" : ""
+      } ${className}`.trim()}
+    >
+      <WaveDivider variant={waveVariant} />
+      <footer className="w-full bg-brown-footer px-4 pt-8 pb-24 text-center text-cream-light sm:px-6 md:pb-10">
         <div className="mx-auto max-w-4xl space-y-4">
           <p className="text-xl font-black uppercase tracking-widest text-star-white">
             PETIT WIKI
