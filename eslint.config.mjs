@@ -13,9 +13,16 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["@/lib/data", "**/lib/data", "**/lib/data.*"],
+              group: [
+                "@/lib/data",
+                "**/lib/data",
+                "**/lib/data.*",
+                "@/lib/relations",
+                "**/lib/relations",
+                "**/lib/relations.*",
+              ],
               message:
-                "Komponen tidak boleh mengimpor src/lib/data.ts (server-only). Gunakan src/lib/format.ts atau src/lib/config.ts.",
+                "Komponen tidak boleh mengimpor modul server-only (src/lib/data.ts atau src/lib/relations.ts). Gunakan src/lib/format.ts atau src/lib/config.ts.",
             },
           ],
         },

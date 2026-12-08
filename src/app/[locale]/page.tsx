@@ -286,7 +286,7 @@ export default async function HomePage({
       kind: "neighbors" as const,
       label: messages.categories.items.neighbors,
       count: neighbors.length,
-      href: `/${locale}#sorotan-npc`,
+      href: `/${locale}/neighbors`,
     },
     {
       kind: "furniture" as const,
@@ -340,7 +340,7 @@ export default async function HomePage({
             <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <PillButton
                 variant="dark"
-                href={`/${locale}#sorotan-npc`}
+                href={`/${locale}/neighbors`}
                 className="w-full sm:w-auto"
               >
                 {messages.hero.secondaryNeighbors}

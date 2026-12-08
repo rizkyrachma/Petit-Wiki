@@ -4,22 +4,30 @@ import { useEffect, useRef, useState } from "react";
 import { getInitials } from "@/lib/format";
 import type { IconSize, IconVisualState } from "@/components/game/ItemIcon";
 
-const SIZE_PX: Record<IconSize, number> = {
+export type NpcAvatarSize = IconSize | "dock" | "dock-active" | "hero";
+
+const SIZE_PX: Record<NpcAvatarSize, number> = {
   sm: 48,
   md: 64,
   lg: 96,
+  dock: 52,
+  "dock-active": 76,
+  hero: 112,
 };
 
-const SIZE_CLASS: Record<IconSize, string> = {
-  sm: "h-12 w-12 text-sm",
-  md: "h-16 w-16 text-base",
-  lg: "h-24 w-24 text-2xl",
+const SIZE_CLASS: Record<NpcAvatarSize, string> = {
+  sm: "h-12 w-12 text-sm p-1",
+  md: "h-16 w-16 text-base p-1",
+  lg: "h-24 w-24 text-2xl p-1",
+  dock: "h-[52px] w-[52px] text-xs p-1",
+  "dock-active": "h-[76px] w-[76px] text-lg p-1",
+  hero: "h-28 w-28 text-3xl p-1.5",
 };
 
 export interface NpcAvatarProps {
   src: string | null;
   name: string;
-  size?: IconSize;
+  size?: NpcAvatarSize;
   selected?: boolean;
   decorative?: boolean;
   forceState?: "loading" | "error";
@@ -72,7 +80,7 @@ export function NpcAvatar({
   return (
     <span
       data-icon-state={effectiveState}
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full p-1 ${surfaceClass} ${SIZE_CLASS[size]} ${className}`.trim()}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${surfaceClass} ${SIZE_CLASS[size]} ${className}`.trim()}
     >
       <span className="relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-night-top">
         {effectiveState === "loading" && (
@@ -103,6 +111,7 @@ export function NpcAvatar({
             height={px}
             loading="lazy"
             decoding="async"
+            draggable={false}
             onLoad={() => setLoadRecord({ src, status: "loaded" })}
             onError={() => setLoadRecord({ src, status: "error" })}
             className={`h-full w-full object-contain transition-opacity duration-200 ${

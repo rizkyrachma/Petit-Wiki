@@ -123,6 +123,10 @@ const MONTH_NAMES: Record<Locale, readonly string[]> = {
   ],
 };
 
+export function getMonthName(month: number, locale: Locale): string {
+  return MONTH_NAMES[locale][month - 1] ?? (locale === "en" ? "Not recorded" : "Belum tercatat");
+}
+
 export function formatBirthday(
   birthday: { day: number; month: number } | null | undefined,
   locale: Locale,
@@ -427,6 +431,155 @@ const MESSAGES: Record<Locale, HomeMessages> = {
     },
   },
 };
+
+export interface NeighborsMessages {
+  metaTitle: string;
+  metaDescription: string;
+  detailMetaTitleSuffix: string;
+  pageTitle: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  monthFilterLabel: string;
+  monthAllOption: string;
+  roleFilterLabel: string;
+  roleAllOption: string;
+  allOption: string;
+  unrecorded: string;
+  resetFilter: string;
+  resultCountSuffix: string;
+  prevNeighborAria: string;
+  nextNeighborAria: string;
+  emptyTitle: string;
+  emptyDescription: string;
+  viewDetail: string;
+  backToNeighbors: string;
+  pickerLabel: string;
+  illustrationCaption: string;
+  profileHeading: string;
+  giftsHeading: string;
+  lovedGiftsHeading: string;
+  dislikedGiftsHeading: string;
+  preferencesHeading: string;
+  stats: {
+    role: string;
+    birthday: string;
+    galaxy: string;
+    unlock: string;
+    service: string;
+    voyageSkills: string;
+    secretRecipe: string;
+    bffOutfit: string;
+    lucaFruit: string;
+    seasonal: string;
+  };
+  preferences: {
+    alsoLikes: string;
+    alsoDislikes: string;
+    favoriteHomeStyle: string;
+    favoritePastimes: string;
+  };
+}
+
+const NEIGHBORS_MESSAGES: Record<Locale, NeighborsMessages> = {
+  id: {
+    metaTitle: "Tetangga | Petit Wiki",
+    metaDescription: "Daftar tetangga Petit Planet beserta peran, ulang tahun, dan hadiah favorit.",
+    detailMetaTitleSuffix: "Tetangga | Petit Wiki",
+    pageTitle: "Daftar Tetangga",
+    searchLabel: "Cari nama tetangga",
+    searchPlaceholder: "Ketik nama tetangga...",
+    monthFilterLabel: "Bulan lahir",
+    monthAllOption: "Semua bulan",
+    roleFilterLabel: "Peran",
+    roleAllOption: "Semua peran",
+    allOption: "Semua",
+    unrecorded: "Belum tercatat",
+    resetFilter: "Atur Ulang",
+    resultCountSuffix: "tetangga",
+    prevNeighborAria: "Tetangga sebelumnya",
+    nextNeighborAria: "Tetangga berikutnya",
+    emptyTitle: "Tidak ada tetangga yang cocok",
+    emptyDescription: "Coba ubah filter bulan lahir, peran, atau kata kunci nama.",
+    viewDetail: "Lihat Profil Lengkap",
+    backToNeighbors: "Kembali ke Daftar Tetangga",
+    pickerLabel: "Pilih tetangga untuk pratinjau",
+    illustrationCaption: "Placeholder ilustrasi tetangga",
+    profileHeading: "Profil Tetangga",
+    giftsHeading: "Hadiah dan Relasi",
+    lovedGiftsHeading: "Hadiah yang Disukai",
+    dislikedGiftsHeading: "Hadiah yang Tidak Disukai",
+    preferencesHeading: "Preferensi Lainnya",
+    stats: {
+      role: "Peran",
+      birthday: "Ulang Tahun",
+      galaxy: "Peta Bintang",
+      unlock: "Cara Membuka",
+      service: "Layanan",
+      voyageSkills: "Keahlian Voyage",
+      secretRecipe: "Resep Rahasia",
+      bffOutfit: "BFF Outfit",
+      lucaFruit: "Luca Fruit",
+      seasonal: "Tetangga Musiman",
+    },
+    preferences: {
+      alsoLikes: "Juga menyukai",
+      alsoDislikes: "Juga tidak menyukai",
+      favoriteHomeStyle: "Gaya rumah favorit",
+      favoritePastimes: "Kegiatan favorit",
+    },
+  },
+  en: {
+    metaTitle: "Neighbors | Petit Wiki",
+    metaDescription: "Petit Planet neighbor directory with roles, birthdays, and favorite gifts.",
+    detailMetaTitleSuffix: "Neighbor | Petit Wiki",
+    pageTitle: "Neighbors",
+    searchLabel: "Search neighbor name",
+    searchPlaceholder: "Type a neighbor name...",
+    monthFilterLabel: "Birth month",
+    monthAllOption: "All months",
+    roleFilterLabel: "Role",
+    roleAllOption: "All roles",
+    allOption: "All",
+    unrecorded: "Not recorded",
+    resetFilter: "Reset",
+    resultCountSuffix: "neighbors",
+    prevNeighborAria: "Previous neighbor",
+    nextNeighborAria: "Next neighbor",
+    emptyTitle: "No matching neighbors",
+    emptyDescription: "Try clearing the birth month, role, or name search filter.",
+    viewDetail: "View Full Profile",
+    backToNeighbors: "Back to Neighbors",
+    pickerLabel: "Choose a neighbor to preview",
+    illustrationCaption: "Neighbor illustration placeholder",
+    profileHeading: "Neighbor Profile",
+    giftsHeading: "Gifts and Relations",
+    lovedGiftsHeading: "Loved Gifts",
+    dislikedGiftsHeading: "Disliked Gifts",
+    preferencesHeading: "Other Preferences",
+    stats: {
+      role: "Role",
+      birthday: "Birthday",
+      galaxy: "Star Map",
+      unlock: "How to Unlock",
+      service: "Service",
+      voyageSkills: "Voyage Skills",
+      secretRecipe: "Secret Recipe",
+      bffOutfit: "BFF Outfit",
+      lucaFruit: "Luca Fruit",
+      seasonal: "Seasonal Neighbor",
+    },
+    preferences: {
+      alsoLikes: "Also likes",
+      alsoDislikes: "Also dislikes",
+      favoriteHomeStyle: "Favorite home style",
+      favoritePastimes: "Favorite pastimes",
+    },
+  },
+};
+
+export function getNeighborsMessages(locale: Locale): NeighborsMessages {
+  return NEIGHBORS_MESSAGES[locale];
+}
 
 export function getHomeMessages(locale: Locale): HomeMessages {
   return MESSAGES[locale];

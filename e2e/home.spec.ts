@@ -62,10 +62,9 @@ test.describe("Beranda /[locale] dan layout global", () => {
 
     // Sorotan NPC: 3 NPC nyata (Manna, Medowlyn, Rebella) dengan AvatarPicker interaktif.
     const npcSection = page.locator("#sorotan-npc");
-    await page
-      .locator("header#topbar nav[aria-label='Navigasi utama']")
-      .getByRole("link", { name: "Tetangga" })
-      .click();
+    await page.evaluate(() =>
+      document.getElementById("sorotan-npc")?.scrollIntoView({ block: "start" }),
+    );
     await expect(
       page
         .locator("header#topbar nav[aria-label='Navigasi utama']")

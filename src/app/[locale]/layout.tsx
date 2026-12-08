@@ -44,7 +44,7 @@ export default async function LocaleLayout({
           { label: messages.footer.links.latest, href: `/${locale}#terbaru` },
           {
             label: messages.footer.links.neighbors,
-            href: `/${locale}#sorotan-npc`,
+            href: `/${locale}/neighbors`,
           },
           {
             label: messages.footer.links.switchLocale,

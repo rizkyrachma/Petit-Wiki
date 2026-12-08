@@ -26,6 +26,7 @@ import {
 export {
   type FactLike,
   formatFactValue,
+  getExtraText,
   getFactValue,
   getIconUrl,
   getInitials,

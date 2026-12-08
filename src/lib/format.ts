@@ -125,3 +125,22 @@ export function getInitials(name: string): string {
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[1][0]}`.toUpperCase();
 }
+
+export function getExtraText(
+  entry: {
+    extra: readonly {
+      label: LocalizedText;
+      value: LocalizedText;
+    }[];
+  },
+  englishLabel: string,
+  lang = "ind",
+): string | null {
+  const needle = englishLabel.trim().toLowerCase();
+  const match = entry.extra.find(
+    (item) => item.label.eng?.trim().toLowerCase() === needle,
+  );
+  if (!match) return null;
+  const text = t(match.value, lang).trim();
+  return text.length > 0 ? text : null;
+}

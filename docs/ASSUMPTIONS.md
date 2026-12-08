@@ -50,3 +50,9 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
 3. **Pemilihan data nyata di Beranda**:
    - **3 NPC nyata** dipilih secara deterministik dari `getNeighbors()` (3 entri pertama yang memiliki `extra` berlabel Inggris `"Role"`, dengan cadangan entri awal lainnya bila kurang dari 3).
    - **6 item nyata** dipilih secara deterministik dari `getFurniture()` dengan urutan 1 item per tingkat Kualitas (`common`, `uncommon`, `rare`, `stellar`, `miracle`) ditambah 1 entri berikutnya agar seluruh tingkat Kualitas tampil.
+
+## Relasi dan Halaman NPC (Tahap 6)
+
+1. **Indeks relasi (`src/lib/relations.ts`)**: memakai `import "server-only"` dan membangun indeks dua arah sekali saat build/render di server (`getNeighborGifts`, `getItemRelations`), dengan parsing aman Zod untuk `recipe.output` dan `recipe.materials`. Referensi yatim diabaikan tanpa melempar galat.
+2. **Format URL tautan hadiah item**: seluruh `1.852` entri item lintas jenis memiliki `0` duplikat slug, sehingga tautan hadiah di `/[locale]/neighbors/[slug]` memakai format ringkas `/[locale]/items/[slug]` (halaman item akan dibangun di Tahap 7).
+3. **Nilai kosong di profil NPC**: bila peran (`extra["Role"]`), peta bintang (`galaxy`), cara membuka (`unlock`), atau `lovedGifts` kosong, antarmuka menampilkan `"Belum tercatat"` (`"Not recorded"` pada `/en`). Kelompok preferensi `ChipList` yang kosong disembunyikan sesuai `DESIGN.md` 6.7.

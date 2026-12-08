@@ -101,10 +101,9 @@ export function LocaleTopBar({ locale }: LocaleTopBarProps) {
 
   const activeId = routeActiveId ?? sectionActiveId;
 
-  // Tautan sementara menuju bagian Beranda sampai halaman daftar/detail dibuat pada tahap berikutnya.
   const navItems: NavItem[] = [
-    { id: "home", label: messages.nav.home, href: `/${locale}#pembuka` },
-    { id: "neighbors", label: messages.nav.neighbors, href: `/${locale}#sorotan-npc` },
+    { id: "home", label: messages.nav.home, href: `/${locale}` },
+    { id: "neighbors", label: messages.nav.neighbors, href: `/${locale}/neighbors` },
     { id: "items", label: messages.nav.items, href: `/${locale}#item-pilihan` },
     { id: "guides", label: messages.nav.guides, href: `/${locale}#terbaru` },
     { id: "search", label: messages.nav.search, href: `/${locale}#pencarian` },

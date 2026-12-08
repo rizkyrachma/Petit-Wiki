@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 export interface GameCardProps {
   layered?: boolean;
   interactive?: boolean;
+  selected?: boolean;
   href?: string;
   onClick?: () => void;
   disabled?: boolean;
@@ -13,13 +14,18 @@ export interface GameCardProps {
 export function GameCard({
   layered = false,
   interactive = false,
+  selected = false,
   href,
   onClick,
   disabled = false,
   className = "",
   children,
 }: GameCardProps) {
-  const shadowClass = layered ? "shadow-paper" : "shadow-card";
+  const shadowClass = selected
+    ? "shadow-halo"
+    : layered
+      ? "shadow-paper"
+      : "shadow-card";
   const baseClasses = `block w-full min-w-0 rounded-card bg-cream-card p-5 text-left text-ink-primary ${shadowClass}`;
   const motionClasses =
     interactive || href || onClick
@@ -46,6 +52,7 @@ export function GameCard({
         type="button"
         onClick={onClick}
         disabled={disabled}
+        aria-pressed={selected}
         className={classes}
       >
         {children}
