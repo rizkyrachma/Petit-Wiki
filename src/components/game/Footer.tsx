@@ -7,12 +7,14 @@ export interface FooterLink {
 
 export interface FooterProps {
   fromSurface?: "transparent" | "cream" | "night";
+  locale?: "id" | "en";
   links?: readonly FooterLink[];
   className?: string;
 }
 
 export function Footer({
   fromSurface = "transparent",
+  locale = "id",
   links = [],
   className = "",
 }: FooterProps) {
@@ -22,6 +24,8 @@ export function Footer({
       : fromSurface === "cream"
         ? "cream-to-footer"
         : "transparent-to-footer";
+
+  const isEnglish = locale === "en";
 
   return (
     <div
@@ -37,7 +41,10 @@ export function Footer({
           </p>
 
           {links.length > 0 && (
-            <nav aria-label="Tautan footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            <nav
+              aria-label={isEnglish ? "Footer links" : "Tautan footer"}
+              className="flex flex-wrap justify-center gap-x-5 gap-y-2"
+            >
               {links.map((link) => (
                 <a
                   key={link.href}
@@ -51,13 +58,13 @@ export function Footer({
           )}
 
           <p className="mx-auto max-w-2xl text-sm leading-relaxed text-cream-light">
-            Proyek penggemar, tidak resmi, tidak berafiliasi dengan
-            HoYoverse/miHoYo. Seluruh hak atas game dan kontennya milik
-            pemiliknya.
+            {isEnglish
+              ? "Unofficial fan project, not affiliated with HoYoverse/miHoYo. All rights to the game and its content belong to their respective owners."
+              : "Proyek penggemar, tidak resmi, tidak berafiliasi dengan HoYoverse/miHoYo. Seluruh hak atas game dan kontennya milik pemiliknya."}
           </p>
 
           <p className="text-sm text-cream-light">
-            Sumber data:{" "}
+            {isEnglish ? "Data source: " : "Sumber data: "}
             <a
               href="https://miracleparade.com"
               target="_blank"

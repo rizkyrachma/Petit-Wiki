@@ -42,3 +42,11 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
    - Kelangkaan (`getQuality`) dibaca dari `furniture.extra[]` berlabel Inggris `"Quality"`, dipetakan berdasarkan nilai Inggris ke kunci stabil (`common`, `uncommon`, `rare`, `stellar`, `miracle`, atau `unknown` jika tidak cocok; tidak memakai teks Indonesia sebagai kunci), dengan label lokal lewat `t()`.
    - Domain sumber gambar yang diizinkan (`cdn.miracleparade.com`) disimpan di `ALLOWED_IMAGE_DOMAINS` pada `src/lib/config.ts` dan diverifikasi bersama protokol `https:` oleh `getIconUrl()`.
    - Referensi yatim (`getEntryById`, `resolveRef`) mengembalikan `null` tanpa melempar galat.
+
+## Layout Global `[locale]` dan Beranda (Tahap 5)
+
+1. **Routing locale ringan (`src/lib/i18n.ts`)**: `src/app/[locale]/layout.tsx` membangun dua locale statis (`id` dan `en`) lewat `generateStaticParams()` dengan `dynamicParams = false`, tanpa menambah dependensi `next-intl` pada tahap ini. Rute akar `/` diarahkan ke `/id`. Locale rute `id` dipetakan ke kode data `"ind"`, dan `en` ke `"eng"`.
+2. **Tautan navigasi sementara**: karena batas Tahap 5 tidak membuat halaman daftar/detail, tautan di `TopBar`, kartu kategori, dan tombol sekunder Beranda diarahkan sementara ke jangkar bagian di Beranda (`#pembuka`, `#kategori`, `#item-pilihan`, `#terbaru`, `#sorotan-npc`, `#pencarian`) agar tidak menghasilkan 404 sebelum halaman daftar/detail dibangun pada tahap berikutnya.
+3. **Pemilihan data nyata di Beranda**:
+   - **3 NPC nyata** dipilih secara deterministik dari `getNeighbors()` (3 entri pertama yang memiliki `extra` berlabel Inggris `"Role"`, dengan cadangan entri awal lainnya bila kurang dari 3).
+   - **6 item nyata** dipilih secara deterministik dari `getFurniture()` dengan urutan 1 item per tingkat Kualitas (`common`, `uncommon`, `rare`, `stellar`, `miracle`) ditambah 1 entri berikutnya agar seluruh tingkat Kualitas tampil.

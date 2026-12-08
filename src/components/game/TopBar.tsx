@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export interface NavItem {
   id: string;
@@ -13,9 +13,11 @@ export interface TopBarProps {
   items: readonly NavItem[];
   activeId: string;
   onSelect?: (id: string) => void;
-  actionLabel?: string;
+  actionLabel?: ReactNode;
+  actionAriaLabel?: string;
   actionHref?: string;
   onAction?: () => void;
+  showActionOnMobile?: boolean;
   embedded?: boolean;
   className?: string;
 }
@@ -26,8 +28,10 @@ export function TopBar({
   activeId,
   onSelect,
   actionLabel,
+  actionAriaLabel,
   actionHref,
   onAction,
+  showActionOnMobile = false,
   embedded = false,
   className = "",
 }: TopBarProps) {
@@ -58,7 +62,7 @@ export function TopBar({
           embedded ? "relative" : "sticky top-0 z-30"
         } w-full rounded-b-nav bg-brown-nav text-star-white shadow-[0_6px_0_rgba(58,47,41,0.22)] ${className}`.trim()}
       >
-        <div className="mx-auto flex min-h-18 max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:min-h-22 lg:px-8">
+        <div className="mx-auto flex min-h-18 max-w-[1180px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:min-h-22 lg:px-8">
           <a
             href={items[0]?.href ?? "#"}
             onClick={(e) => {
@@ -122,13 +126,16 @@ export function TopBar({
             {actionLabel && (
               <a
                 href={actionHref ?? "#"}
+                aria-label={actionAriaLabel}
                 onClick={(e) => {
                   if (onAction) {
                     e.preventDefault();
                     onAction();
                   }
                 }}
-                className="hidden min-h-11 items-center justify-center rounded-pill bg-yellow-primary px-5 py-2 text-sm font-extrabold italic text-ink-on-yellow shadow-button transition-transform duration-150 ease-snappy hover:-translate-y-0.5 active:translate-y-1 active:shadow-none sm:inline-flex"
+                className={`${
+                  showActionOnMobile ? "inline-flex" : "hidden sm:inline-flex"
+                } min-h-11 items-center justify-center rounded-pill bg-yellow-primary px-4 py-2 text-sm font-extrabold italic text-ink-on-yellow shadow-button transition-transform duration-150 ease-snappy hover:-translate-y-0.5 active:translate-y-1 active:shadow-none sm:px-5`}
               >
                 {actionLabel}
               </a>
