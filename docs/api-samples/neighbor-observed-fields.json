@@ -1,0 +1,221 @@
+{
+  "galaxy": [
+    {
+      "id": "neighbor.11",
+      "slug": "manna",
+      "galaxy": {
+        "game": "hexia",
+        "value": "hexia"
+      }
+    },
+    {
+      "id": "neighbor.1009",
+      "slug": "isaki",
+      "galaxy": {
+        "game": "hexia",
+        "value": "hexia"
+      }
+    }
+  ],
+  "unlock": [
+    {
+      "id": "neighbor.1010",
+      "slug": "yunguo",
+      "unlock": {
+        "override": {
+          "eng": "Met at the beginning of the tutorial"
+        },
+        "value": {
+          "eng": "Met at the beginning of the tutorial"
+        }
+      }
+    }
+  ],
+  "lovedGifts": [
+    {
+      "id": "neighbor.11",
+      "slug": "manna",
+      "lovedGifts": [
+        {
+          "id": "furniture.2235",
+          "kind": "furniture"
+        },
+        {
+          "id": "furniture.2236",
+          "kind": "furniture"
+        },
+        {
+          "id": "furniture.2532",
+          "kind": "furniture"
+        }
+      ]
+    },
+    {
+      "id": "neighbor.12",
+      "slug": "medowlyn",
+      "lovedGifts": [
+        {
+          "id": "forage.50000",
+          "kind": "forage"
+        },
+        {
+          "id": "forage.1160515",
+          "kind": "forage"
+        },
+        {
+          "id": "recipe.2010322",
+          "kind": "recipe"
+        },
+        {
+          "id": "furniture.1861",
+          "kind": "furniture"
+        }
+      ]
+    }
+  ],
+  "likedGifts": [],
+  "dislikedGifts": [
+    {
+      "id": "neighbor.11",
+      "slug": "manna",
+      "dislikedGifts": [
+        {
+          "id": "furniture.1637",
+          "kind": "furniture"
+        }
+      ]
+    },
+    {
+      "id": "neighbor.1013",
+      "slug": "msafiri",
+      "dislikedGifts": [
+        {
+          "id": "recipe.2010033",
+          "kind": "recipe"
+        }
+      ]
+    }
+  ],
+  "pronouns": [
+    {
+      "id": "neighbor.3",
+      "slug": "glenn",
+      "pronouns": {
+        "game": "he",
+        "value": "he"
+      }
+    },
+    {
+      "id": "neighbor.5",
+      "slug": "elsasani",
+      "pronouns": {
+        "game": "she",
+        "value": "she"
+      }
+    }
+  ],
+  "birthday": [
+    {
+      "id": "neighbor.3",
+      "slug": "glenn",
+      "birthday": {
+        "game": {
+          "day": 1,
+          "month": 5
+        },
+        "value": {
+          "day": 1,
+          "month": 5
+        }
+      }
+    },
+    {
+      "id": "neighbor.5",
+      "slug": "elsasani",
+      "birthday": {
+        "game": {
+          "day": 14,
+          "month": 2
+        },
+        "value": {
+          "day": 14,
+          "month": 2
+        }
+      }
+    }
+  ],
+  "icon": [
+    {
+      "id": "neighbor.3",
+      "slug": "glenn",
+      "icon": "https://cdn.miracleparade.com/icons/0003Npc_Gelian_s.webp"
+    },
+    {
+      "id": "neighbor.5",
+      "slug": "elsasani",
+      "icon": "https://cdn.miracleparade.com/icons/0005Npc_Shasha_mini.webp"
+    }
+  ],
+  "extra": [
+    {
+      "id": "neighbor.3",
+      "slug": "glenn",
+      "extra": [
+        {
+          "href": "https://ja.wikipedia.org/wiki/長谷川育美",
+          "label": {
+            "chs": "日语配音",
+            "cht": "日語配音",
+            "deu": "Japanische Stimme",
+            "eng": "Japanese voice",
+            "fra": "Voix japonaise",
+            "ind": "Pengisi suara bahasa Jepang",
+            "ita": "Voce giapponese",
+            "jpn": "日本語版の声優",
+            "kor": "일본어 음성",
+            "por": "Voz em japonês",
+            "rus": "Японская озвучка",
+            "spa": "Voz en japonés",
+            "tha": "เสียงพากย์ภาษาญี่ปุ่น",
+            "tur": "Japonca seslendirme",
+            "vie": "Lồng tiếng Nhật"
+          },
+          "value": {
+            "eng": "Ikumi Hasegawa (長谷川育美)",
+            "jpn": "長谷川育美"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbor.5",
+      "slug": "elsasani",
+      "extra": [
+        {
+          "href": "https://ja.wikipedia.org/wiki/久野美咲",
+          "label": {
+            "chs": "日语配音",
+            "cht": "日語配音",
+            "deu": "Japanische Stimme",
+            "eng": "Japanese voice",
+            "fra": "Voix japonaise",
+            "ind": "Pengisi suara bahasa Jepang",
+            "ita": "Voce giapponese",
+            "jpn": "日本語版の声優",
+            "kor": "일본어 음성",
+            "por": "Voz em japonês",
+            "rus": "Японская озвучка",
+            "spa": "Voz en japonés",
+            "tha": "เสียงพากย์ภาษาญี่ปุ่น",
+            "tur": "Japonca seslendirme",
+            "vie": "Lồng tiếng Nhật"
+          },
+          "value": {
+            "eng": "Misaki Kuno (久野美咲)",
+            "jpn": "久野美咲"
+          }
+        }
+      ]
+    }
+  ]
+}

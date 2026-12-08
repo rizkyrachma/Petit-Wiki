@@ -1,0 +1,107 @@
+import { z } from "zod";
+
+export const localizedTextSchema = z.record(z.string(), z.string());
+export type LocalizedText = z.infer<typeof localizedTextSchema>;
+
+export const entityRefSchema = z.looseObject({
+  id: z.string().min(1),
+  kind: z.string().min(1),
+});
+export type EntityRef = z.infer<typeof entityRefSchema>;
+
+export function factSchema<T extends z.ZodTypeAny>(valueSchema: T) {
+  return z.looseObject({
+    game: valueSchema.nullable().optional(),
+    override: valueSchema.nullable().optional(),
+    value: valueSchema.nullable(),
+  });
+}
+
+export const extraEntrySchema = z.looseObject({
+  label: localizedTextSchema,
+  value: localizedTextSchema,
+  href: z.string().min(1).optional(),
+});
+export type ExtraEntry = z.infer<typeof extraEntrySchema>;
+
+export const birthdayValueSchema = z.looseObject({
+  day: z.number().int().min(1).max(31),
+  month: z.number().int().min(1).max(12),
+});
+export type BirthdayValue = z.infer<typeof birthdayValueSchema>;
+
+export const furnitureSizeSchema = z.looseObject({
+  w: z.number(),
+  h: z.number(),
+});
+export type FurnitureSize = z.infer<typeof furnitureSizeSchema>;
+
+const baseEntityFields = {
+  id: z.string().min(1),
+  slug: z.string().min(1),
+  catalogNo: z.number().int(),
+  name: localizedTextSchema,
+  description: localizedTextSchema,
+  visibility: z.string().min(1),
+  gameId: z.string().min(1),
+  icon: z.url({ protocol: /^https$/ }).optional(),
+  extra: z.array(extraEntrySchema),
+};
+
+export const neighborSchema = z.looseObject({
+  ...baseEntityFields,
+  kind: z.literal("neighbor"),
+  pronouns: factSchema(z.string()),
+  galaxy: factSchema(z.string()),
+  birthday: factSchema(birthdayValueSchema),
+  lovedGifts: z.array(entityRefSchema),
+  // Belum teramati entri terisi pada 17/17 neighbor; dicatat di docs/ASSUMPTIONS.md.
+  likedGifts: z.array(z.unknown()),
+  dislikedGifts: z.array(entityRefSchema),
+  unlock: factSchema(localizedTextSchema),
+});
+export type Neighbor = z.infer<typeof neighborSchema>;
+
+export const furnitureSchema = z.looseObject({
+  ...baseEntityFields,
+  kind: z.literal("furniture"),
+  setTheme: factSchema(z.string()),
+  category: z.string().min(1),
+  size: factSchema(furnitureSizeSchema),
+  buyPrice: factSchema(z.number()),
+  sellPrice: factSchema(z.number()),
+  recipe: entityRefSchema.optional(),
+});
+export type Furniture = z.infer<typeof furnitureSchema>;
+
+export const neighborListSchema = z.array(neighborSchema);
+export const furnitureListSchema = z.array(furnitureSchema);
+
+function createBasicEntitySchema<K extends string>(kind: K) {
+  return z.looseObject({
+    id: z.string().min(1),
+    slug: z.string().min(1),
+    kind: z.literal(kind),
+    catalogNo: z.number().int(),
+    name: localizedTextSchema,
+    description: localizedTextSchema,
+    icon: z.url({ protocol: /^https$/ }).optional(),
+    extra: z.array(extraEntrySchema),
+  });
+}
+
+export const forageSchema = createBasicEntitySchema("forage");
+export type Forage = z.infer<typeof forageSchema>;
+export const forageListSchema = z.array(forageSchema);
+
+export const recipeSchema = createBasicEntitySchema("recipe");
+export type Recipe = z.infer<typeof recipeSchema>;
+export const recipeListSchema = z.array(recipeSchema);
+
+export const critterSchema = createBasicEntitySchema("critter");
+export type Critter = z.infer<typeof critterSchema>;
+export const critterListSchema = z.array(critterSchema);
+
+export const cropSchema = createBasicEntitySchema("crop");
+export type Crop = z.infer<typeof cropSchema>;
+export const cropListSchema = z.array(cropSchema);

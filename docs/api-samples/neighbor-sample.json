@@ -1,0 +1,278 @@
+[
+  {
+    "id": "neighbor.3",
+    "slug": "glenn",
+    "kind": "neighbor",
+    "catalogNo": 1,
+    "name": {
+      "chs": "格连",
+      "cht": "格連",
+      "deu": "Glenn",
+      "eng": "Glenn",
+      "fra": "Glenn",
+      "ind": "Glenn",
+      "ita": "Glenn",
+      "jpn": "グレン",
+      "kor": "글렌",
+      "por": "Glenn",
+      "rus": "Гленн",
+      "spa": "Glenn",
+      "tha": "เกล็น",
+      "tur": "Glenn",
+      "vie": "Glenn"
+    },
+    "description": {
+      "chs": "格连是络米商联的店主，经营着格连商店，这家店从一个小摊起步，逐渐发展成星球上的杂货店。他每天都会补货，你想卖的东西他几乎都收，还会按菜市的当前价格收购作物，所以他会是你最常光顾的友邻。他个子很小，够到自己的柜台都得费点劲。",
+      "cht": "格連是絡米星聯的店員，也是格連商店的老闆，這家店一開始只是個小攤子，後來發展成星球上的雜貨店。他每天補貨，你想賣的東西他幾乎都收，作物則以當下的農市價格收購，所以他會是你最常拜訪的友鄰。他個子很小，光是要搆到自己的櫃檯就得費一番工夫。",
+      "deu": "Glenn ist der Ladenbesitzer von Loomix Co. hinter Glenns Glänzende Güter, einem Geschäft, das als kleiner Stand beginnt und zum Gemischtwarenladen des Planeten heranwächst. Er füllt sein Sortiment täglich auf, kauft fast alles an, was du loswerden willst, und nimmt Feldfrüchte zum aktuellen Bauernmarkt-Preis ab. Damit ist er der Nachbar, den du am häufigsten besuchst. Er ist so klein, dass er nur mit Mühe an seinen eigenen Tresen kommt.",
+      "eng": "Glenn is the Loomi Co. shopkeeper behind Glenn's Goods, which starts out as a small stall and grows into the planet's general store. He restocks every day, buys almost anything you want to sell, and takes crops at the current Greenmarket price, so he is the neighbor you will visit most. He is small enough that reaching his own counter takes some effort.",
+      "fra": "Glenn est le commerçant de Loomix Cie qui tient la Boutique de Glenn, d'abord simple étal, puis magasin général de la planète. Il renouvelle son stock chaque jour, achète presque tout ce que tu veux vendre et prend les cultures au cours du jour de la Bourse verte : c'est donc le voisin que tu verras le plus souvent. Il est si petit qu'atteindre son propre comptoir lui demande un effort.",
+      "ind": "Glenn adalah penjaga toko dari Loomix Co. di balik Glenn's Goods, yang berawal dari lapak kecil dan berkembang menjadi toko serba ada di planet. Ia mengisi ulang stok setiap hari, membeli hampir apa saja yang ingin kamu jual, dan menerima hasil panen dengan harga Greenmarket saat itu, jadi dialah tetangga yang paling sering kamu kunjungi. Tubuhnya begitu kecil sehingga menjangkau meja kasirnya sendiri pun butuh usaha.",
+      "ita": "Glenn è il negoziante della Loomix Co. che gestisce il Negozio di Glenn, nato come piccola bottega e diventato l'emporio del pianeta. Rifornisce gli scaffali ogni giorno, compra quasi tutto ciò che vuoi vendere e ritira le colture al prezzo corrente del Mercato: è il vicino da cui passerai più spesso. È così piccolo che arrivare al proprio bancone gli costa una certa fatica.",
+      "jpn": "グレンはルミーコーポレーションの店主で、グレンマートを切り盛りしています。最初は小さなグレンショップですが、やがて星の雑貨店へと成長します。品ぞろえは毎日入れ替わり、売りたいものはほとんど何でも買い取ってくれるうえ、作物はその時の青果市の価格で引き取ってくれるので、いちばんよく訪ねるご近所さんになるでしょう。体が小さく、自分の店のカウンターに届くのもひと苦労です。",
+      "kor": "글렌은 글렌 상점을 운영하는 Loomi Co.의 상점 주인이에요. 글렌 상점은 작은 노점으로 시작해 플래닛의 잡화점으로 성장해요. 매일 물건을 새로 들여놓고, 팔고 싶은 것은 거의 무엇이든 사 주며, 작물은 채소 시장의 현재 시세로 받아 줘서 가장 자주 찾게 될 이웃이에요. 몸집이 작아서 자기 계산대에 닿는 것도 꽤 힘들어해요.",
+      "por": "Glenn é o lojista da Loomi Co. por trás da Loja do Glenn, que começa como uma barraquinha e cresce até virar o armazém do planeta. Ele repõe o estoque todos os dias, compra quase tudo que você quiser vender e aceita colheitas pelo preço atual da Feira Verde, então é o vizinho que você mais vai visitar. Ele é tão pequeno que alcançar o próprio balcão já dá trabalho.",
+      "rus": "Гленн — продавец компании «Люмикс», хозяин Магазина Гленна, который начинается с маленькой лавки и вырастает в универсальный магазин планеты. Он каждый день пополняет товары, покупает почти всё, что вы захотите продать, и принимает урожай по текущей цене Рынка, так что к этому соседу вы будете заходить чаще всего. Он такой маленький, что дотянуться до собственного прилавка ему непросто.",
+      "spa": "Glenn es el tendero de Loomix Co. que lleva La tiendecita de Glenn, que empieza como un pequeño puesto y crece hasta ser la tienda de todo un poco del planeta. Repone cada día, compra casi cualquier cosa que quieras vender y acepta cultivos al precio actual del mercado verde, así que es el vecino al que más visitarás. Es tan pequeño que llegar a su propio mostrador le cuesta cierto esfuerzo.",
+      "tha": "เกล็นเป็นเจ้าของร้านจากลูมิกซ์สตาร์ลิงก์ ผู้ดูแลร้านของเกล็น ซึ่งเริ่มจากแผงเล็กๆ แล้วเติบโตเป็นร้านของชำประจำดาว เขาเติมสินค้าทุกวัน รับซื้อแทบทุกอย่างที่คุณอยากขาย และรับซื้อพืชผลตามราคาตลาดสดในขณะนั้น จึงเป็นเพื่อนบ้านที่คุณจะแวะไปหาบ่อยที่สุด เขาตัวเล็กเสียจนการเอื้อมให้ถึงเคาน์เตอร์ของตัวเองยังต้องออกแรง",
+      "tur": "Glenn, küçük bir tezgâh olarak başlayıp gezegenin genel mağazasına dönüşen Glenn'in Dükkanı'nı işleten Loomix Birliği esnafıdır. Her gün rafları yeniler, satmak istediğin hemen her şeyi alır ve mahsulleri güncel Organik Pazar fiyatından kabul eder; bu yüzden en çok uğrayacağın komşu odur. O kadar ufak tefektir ki kendi tezgâhına uzanmak bile onun için biraz zahmetlidir.",
+      "vie": "Glenn là chủ tiệm của Loomix Co., người đứng sau Tiệm Của Glenn, nơi khởi đầu là một sạp hàng nhỏ rồi lớn dần thành cửa hàng tạp hóa của hành tinh. Anh nhập hàng mỗi ngày, mua gần như mọi thứ bạn muốn bán và thu mua nông sản theo giá Chợ Xanh hiện tại, nên anh là hàng xóm bạn sẽ ghé nhiều nhất. Anh nhỏ con đến mức với tới quầy của chính mình cũng phải tốn chút công sức."
+    },
+    "visibility": "public",
+    "gameId": "neighbor:3",
+    "icon": "https://cdn.miracleparade.com/icons/0003Npc_Gelian_s.webp",
+    "pronouns": {
+      "game": "he",
+      "value": "he"
+    },
+    "galaxy": {
+      "value": null
+    },
+    "birthday": {
+      "game": {
+        "day": 1,
+        "month": 5
+      },
+      "value": {
+        "day": 1,
+        "month": 5
+      }
+    },
+    "lovedGifts": [],
+    "likedGifts": [],
+    "dislikedGifts": [],
+    "unlock": {
+      "value": null
+    },
+    "extra": [
+      {
+        "href": "https://ja.wikipedia.org/wiki/長谷川育美",
+        "label": {
+          "chs": "日语配音",
+          "cht": "日語配音",
+          "deu": "Japanische Stimme",
+          "eng": "Japanese voice",
+          "fra": "Voix japonaise",
+          "ind": "Pengisi suara bahasa Jepang",
+          "ita": "Voce giapponese",
+          "jpn": "日本語版の声優",
+          "kor": "일본어 음성",
+          "por": "Voz em japonês",
+          "rus": "Японская озвучка",
+          "spa": "Voz en japonés",
+          "tha": "เสียงพากย์ภาษาญี่ปุ่น",
+          "tur": "Japonca seslendirme",
+          "vie": "Lồng tiếng Nhật"
+        },
+        "value": {
+          "eng": "Ikumi Hasegawa (長谷川育美)",
+          "jpn": "長谷川育美"
+        }
+      }
+    ]
+  },
+  {
+    "id": "neighbor.5",
+    "slug": "elsasani",
+    "kind": "neighbor",
+    "catalogNo": 2,
+    "name": {
+      "chs": "艾莎莎尼",
+      "cht": "艾莎莎尼",
+      "deu": "Elsasani",
+      "eng": "Elsasani",
+      "fra": "Elsasani",
+      "ind": "Elsasani",
+      "ita": "Elsasani",
+      "jpn": "エササーニ",
+      "kor": "엘샤샤니",
+      "por": "Elsasani",
+      "rus": "Эльзасани",
+      "spa": "Elsasani",
+      "tha": "เอลซาซานี",
+      "tur": "Elsasani",
+      "vie": "Elsasani"
+    },
+    "description": {
+      "chs": "艾莎莎尼负责照看星球的站点，每当你出发前往星海，都由她来驾驶，而且通常开得比乘客希望的要快。她爱玩爱闹，喜欢恶作剧，其他友邻提起她时，往往带着几分敬意，又带着几分小心。",
+      "cht": "艾莎莎尼負責照看星球的站點，每當你要出發前往星海時，都由她來駕駛，速度通常比乘客希望的快。她生性愛玩，喜歡惡作劇，其他友鄰提起她時，語氣裡總是帶著幾分敬意和幾分戒心。",
+      "deu": "Elsasani kümmert sich um die Planetenhaltestelle und sitzt am Steuer, wann immer es hinaus ins Sternenmeer geht, meist schneller, als es ihren Fahrgästen lieb ist. Sie ist verspielt und liebt Streiche, und die anderen Nachbarn sprechen von ihr mit einer Mischung aus Respekt und Vorsicht.",
+      "eng": "Elsasani looks after the Planet Station and does the driving whenever you head out into the Starsea, usually faster than her passengers would like. She is playful and fond of pranks, and the other neighbors tend to speak of her with a mix of respect and caution.",
+      "fra": "Elsasani s'occupe de la Gare planétaire et prend le volant chaque fois que tu pars dans la Mer stellaire, en général plus vite que ses passagers ne le voudraient. Elle est joueuse et adore les farces, et les autres voisins parlent d'elle avec un mélange de respect et de prudence.",
+      "ind": "Elsasani mengurus Stasiun Planet dan mengemudi setiap kali kamu berangkat ke Starsea, biasanya lebih kencang daripada yang diinginkan penumpangnya. Ia jenaka dan suka berbuat iseng, dan tetangga lain cenderung membicarakannya dengan campuran rasa hormat dan waspada.",
+      "ita": "Elsasani si occupa della Stazione planetaria e si mette alla guida ogni volta che parti per il Mare Stellare, di solito più veloce di quanto i passeggeri vorrebbero. È giocherellona e ama gli scherzi, e gli altri vicini tendono a parlare di lei con un misto di rispetto e cautela.",
+      "jpn": "エササーニは星のピアの管理人で、星の海へ出かけるときはいつも運転を引き受けてくれます。ただし、乗っている側が望むよりもスピードは速めです。いたずら好きでおちゃめな性格で、ほかのご近所さんたちは敬意と警戒が入り混じった様子で彼女のことを話します。",
+      "kor": "엘샤샤니는 플래닛의 정거장을 돌보고, 별바다로 나갈 때마다 운전을 맡아요. 대개 승객이 바라는 것보다 빨리 달려요. 장난기 많고 짓궂은 장난을 좋아해서, 다른 이웃들은 존경과 경계가 섞인 말투로 엘샤샤니 이야기를 하곤 해요.",
+      "por": "Elsasani cuida da Estação do planeta e assume o volante sempre que você parte para o Mar Estelar, geralmente mais rápido do que os passageiros gostariam. Ela é brincalhona e adora pregar peças, e os outros vizinhos costumam falar dela com um misto de respeito e cautela.",
+      "rus": "Эльзасани присматривает за Планетарной станцией и садится за руль всякий раз, когда вы отправляетесь в Звёздное море, — обычно она едет быстрее, чем хотелось бы пассажирам. Она игривая и любит розыгрыши, а другие соседи говорят о ней со смесью уважения и осторожности.",
+      "spa": "Elsasani cuida de la Estación del planeta y se pone al volante cada vez que sales al Mar de Estrellas, normalmente más rápido de lo que les gustaría a sus pasajeros. Es juguetona y aficionada a las bromas, y los demás vecinos suelen hablar de ella con una mezcla de respeto y cautela.",
+      "tha": "เอลซาซานีดูแลสถานีของดาว และเป็นคนขับทุกครั้งที่คุณออกเดินทางสู่ทะเลดาว ซึ่งมักเร็วกว่าที่ผู้โดยสารอยากให้เป็น เธอขี้เล่นและชอบแกล้งคน และเพื่อนบ้านคนอื่นๆ มักพูดถึงเธอด้วยความเคารพปนระแวง",
+      "tur": "Elsasani, Gezegen İstasyonu ile ilgilenir ve Yıldız Denizi'ne her açıldığında dümene geçer; genellikle de yolcularının isteyeceğinden daha hızlı gider. Oyunbaz ve şakacıdır; diğer komşular ondan saygıyla karışık bir temkinle söz eder.",
+      "vie": "Elsasani trông coi Trạm Hành Tinh và cầm lái mỗi khi bạn ra Biển Sao, thường nhanh hơn mức hành khách mong muốn. Cô tinh nghịch và thích chơi khăm, và những hàng xóm khác thường nhắc đến cô với vẻ vừa nể vừa dè chừng."
+    },
+    "visibility": "public",
+    "gameId": "neighbor:5",
+    "icon": "https://cdn.miracleparade.com/icons/0005Npc_Shasha_mini.webp",
+    "pronouns": {
+      "game": "she",
+      "value": "she"
+    },
+    "galaxy": {
+      "value": null
+    },
+    "birthday": {
+      "game": {
+        "day": 14,
+        "month": 2
+      },
+      "value": {
+        "day": 14,
+        "month": 2
+      }
+    },
+    "lovedGifts": [],
+    "likedGifts": [],
+    "dislikedGifts": [],
+    "unlock": {
+      "value": null
+    },
+    "extra": [
+      {
+        "href": "https://ja.wikipedia.org/wiki/久野美咲",
+        "label": {
+          "chs": "日语配音",
+          "cht": "日語配音",
+          "deu": "Japanische Stimme",
+          "eng": "Japanese voice",
+          "fra": "Voix japonaise",
+          "ind": "Pengisi suara bahasa Jepang",
+          "ita": "Voce giapponese",
+          "jpn": "日本語版の声優",
+          "kor": "일본어 음성",
+          "por": "Voz em japonês",
+          "rus": "Японская озвучка",
+          "spa": "Voz en japonés",
+          "tha": "เสียงพากย์ภาษาญี่ปุ่น",
+          "tur": "Japonca seslendirme",
+          "vie": "Lồng tiếng Nhật"
+        },
+        "value": {
+          "eng": "Misaki Kuno (久野美咲)",
+          "jpn": "久野美咲"
+        }
+      }
+    ]
+  },
+  {
+    "id": "neighbor.7",
+    "slug": "mors",
+    "kind": "neighbor",
+    "catalogNo": 3,
+    "name": {
+      "chs": "墨尔斯",
+      "cht": "墨爾斯",
+      "deu": "Mors",
+      "eng": "Mors",
+      "fra": "Mors",
+      "ind": "Mors",
+      "ita": "Mors",
+      "jpn": "モルス",
+      "kor": "모르스",
+      "por": "Mors",
+      "rus": "Морз",
+      "spa": "Mors",
+      "tha": "มอร์ส",
+      "tur": "Mors",
+      "vie": "Mors"
+    },
+    "description": {
+      "chs": "墨尔斯，大家都叫他墨尔斯博士，是管理万象馆的研究员。把你收集到的生物、作物和其他发现带给他，他会进行鉴定，并把你的捐赠收入馆中。他几乎什么都懂一点，讲解起来语速快得没几个友邻跟得上。",
+      "cht": "墨爾斯，大家都叫他墨爾斯博士，是主持萬象館的研究員。把你蒐集到的生物、作物和其他發現帶給他，他就會幫你鑑定，並把你的捐贈收進館裡。他幾乎什麼都懂一點，講解起來的速度卻沒幾位友鄰跟得上。",
+      "deu": "Mors, den alle nur Dr. Mors nennen, ist der Forscher, der die Omni-Galerie leitet. Bring ihm die Lebewesen, Feldfrüchte und anderen Funde, die du sammelst, und er bestimmt sie und nimmt deine Spenden in die Galerie auf. Er weiß über fast alles etwas und erklärt es in einem Tempo, bei dem kaum ein Nachbar mitkommt.",
+      "eng": "Mors, known to everyone as Dr. Mors, is the researcher who runs the Omni-Gallery. Bring him the creatures, crops and other finds you collect and he identifies them and adds your donations to the gallery. He knows something about nearly everything and explains it at a speed few neighbors can keep up with.",
+      "fra": "Mors, que tout le monde appelle le docteur Mors, est le chercheur qui dirige l'Omni-galerie. Apporte-lui les créatures, cultures et autres trouvailles que tu collectes : il les identifie et ajoute tes dons à la galerie. Il sait quelque chose sur à peu près tout et l'explique à une vitesse que peu de voisins arrivent à suivre.",
+      "ind": "Mors, yang dikenal semua orang sebagai Dr. Mors, adalah peneliti yang mengelola Omni-Gallery. Bawakan hewan, hasil panen, dan temuan lain yang kamu kumpulkan, lalu ia akan mengidentifikasinya dan menambahkan donasimu ke galeri. Ia tahu sesuatu tentang hampir segala hal dan menjelaskannya dengan kecepatan yang sulit diikuti kebanyakan tetangga.",
+      "ita": "Mors, per tutti il dottor Mors, è il ricercatore che dirige l'Omnigalleria. Portagli le creature, le colture e gli altri ritrovamenti che raccogli: li identifica e aggiunge le tue donazioni alla galleria. Sa qualcosa su quasi tutto e lo spiega a una velocità che pochi vicini riescono a seguire.",
+      "jpn": "モルスは万象館を運営する研究者で、みんなからモルス博士と呼ばれています。集めた生き物や作物などを持っていくと鑑定してくれて、寄贈したものは万象館に加わります。ほとんどあらゆることに詳しいのですが、説明が早すぎて、ついていけるご近所さんはあまりいません。",
+      "kor": "모두가 모르스 박사라고 부르는 모르스는 만물 박물관을 운영하는 연구원이에요. 모은 생물, 작물, 그 밖의 발견물을 가져가면 감정해 주고 기증품을 박물관에 더해 줘요. 거의 모든 것을 조금씩은 알고 있고, 따라갈 수 있는 이웃이 드물 만큼 빠르게 설명해요.",
+      "por": "Mors, que todos conhecem como Dr. Mors, é o pesquisador que cuida da Omnigaleria. Leve para ele as criaturas, as colheitas e os outros achados que você coletar, e ele os identifica e acrescenta suas doações à galeria. Ele sabe um pouco de quase tudo e explica em uma velocidade que poucos vizinhos conseguem acompanhar.",
+      "rus": "Морз, которого все зовут доктором Морзом, — исследователь, заведующий Биосферикумом. Приносите ему существ, урожай и другие находки, и он определит их и добавит ваши дары в экспозицию. Он знает что-нибудь почти обо всём и объясняет это с такой скоростью, что мало кто из соседей за ним поспевает.",
+      "spa": "Mors, a quien todos conocen como el Dr. Mors, es el investigador que dirige la Omnigalería. Llévale las criaturas, los cultivos y los demás hallazgos que reúnas y él los identifica y añade tus donaciones a la galería. Sabe algo de casi todo y lo explica a una velocidad que pocos vecinos pueden seguir.",
+      "tha": "มอร์ส หรือที่ทุกคนรู้จักในชื่อด็อกเตอร์มอร์ส เป็นนักวิจัยผู้ดูแลแกลลอรีโอมนิ นำสิ่งมีชีวิต พืชผล และของอื่นๆ ที่คุณเก็บสะสมได้ไปให้เขา แล้วเขาจะระบุชนิดและเพิ่มของบริจาคของคุณเข้าแกลลอรี เขารู้แทบทุกเรื่อง และอธิบายด้วยความเร็วที่เพื่อนบ้านน้อยคนจะตามทัน",
+      "tur": "Herkesin Doktor Mors diye tanıdığı Mors, Evrensel Galeri'yi yöneten araştırmacıdır. Topladığın canlıları, mahsulleri ve diğer buluntuları ona götür; onları tanımlar ve bağışlarını galeriye ekler. Hemen her konuda bir şeyler bilir ve bunları pek az komşunun yetişebildiği bir hızla anlatır.",
+      "vie": "Mors, được mọi người gọi là Dr. Mors, là nhà nghiên cứu điều hành Vạn Tượng Hội Quán. Hãy mang đến cho anh những sinh vật, nông sản và các món khác bạn thu thập được, anh sẽ giám định và thêm phần quyên tặng của bạn vào hội quán. Anh biết đôi chút về gần như mọi thứ và giải thích với tốc độ mà ít hàng xóm nào theo kịp."
+    },
+    "visibility": "public",
+    "gameId": "neighbor:7",
+    "icon": "https://cdn.miracleparade.com/icons/0007Npc_Mors_s.webp",
+    "pronouns": {
+      "game": "he",
+      "value": "he"
+    },
+    "galaxy": {
+      "value": null
+    },
+    "birthday": {
+      "game": {
+        "day": 8,
+        "month": 12
+      },
+      "value": {
+        "day": 8,
+        "month": 12
+      }
+    },
+    "lovedGifts": [],
+    "likedGifts": [],
+    "dislikedGifts": [],
+    "unlock": {
+      "value": null
+    },
+    "extra": [
+      {
+        "href": "https://ja.wikipedia.org/wiki/古川慎",
+        "label": {
+          "chs": "日语配音",
+          "cht": "日語配音",
+          "deu": "Japanische Stimme",
+          "eng": "Japanese voice",
+          "fra": "Voix japonaise",
+          "ind": "Pengisi suara bahasa Jepang",
+          "ita": "Voce giapponese",
+          "jpn": "日本語版の声優",
+          "kor": "일본어 음성",
+          "por": "Voz em japonês",
+          "rus": "Японская озвучка",
+          "spa": "Voz en japonés",
+          "tha": "เสียงพากย์ภาษาญี่ปุ่น",
+          "tur": "Japonca seslendirme",
+          "vie": "Lồng tiếng Nhật"
+        },
+        "value": {
+          "eng": "Makoto Furukawa (古川慎)",
+          "jpn": "古川慎"
+        }
+      }
+    ]
+  }
+]

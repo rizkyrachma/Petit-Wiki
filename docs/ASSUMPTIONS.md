@@ -15,3 +15,24 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
 3. **Tekstur titik latar krem (`bg-cream-dots`)**: `DESIGN.md` menyebut pola titik halus tanpa ukuran piksel/jarak eksak. Asumsi awal memakai dua lapis `radial-gradient` berukuran `1.25px` pada grid `20px x 20px` bergeser `10px`.
 4. **Garis titik pemisah (`divider-dotted-cream`, `divider-dotted-night`)**: ukuran titik tengah `3px` dengan jarak `10px` dan titik ujung `6px`.
 5. **Status warna**: seluruh nilai hex warna diambil langsung dari tabel estimasi di `docs/DESIGN.md` bagian 3 dan masih perlu diperbarui bila dilakukan sampling eyedropper final.
+
+## Data API dan Skema Zod (`src/lib/schema.ts`)
+
+1. **Uji batas `limit` API (`GET /v1/furniture?limit=N&offset=0`)**:
+   - `limit=100` -> HTTP 200 (100 entri)
+   - `limit=200` -> HTTP 200 (200 entri)
+   - `limit=500` -> HTTP 200 (500 entri)
+   - `limit=1000` -> HTTP 200 (918 entri; seluruh koleksi `furniture` saat observasi, tidak ada penolakan HTTP sampai `limit=1000`). `sync-data` memakai ukuran halaman konservatif `200` agar respons tetap ringan.
+2. **Field yang belum pernah teramati nilai terisinya**:
+   - `neighbor.likedGifts`: kosong (`[]`) pada seluruh `17/17` entri `neighbor` yang tersedia di API saat observasi. Diketik `z.array(z.unknown())` sampai entri nyata dengan `likedGifts` terisi muncul.
+3. **Bentuk fakta nyata yang teramati**:
+   - Selain `game` dan `value`, `neighbor.unlock` pada `neighbor.1010` (`yunguo`) memakai properti `override` berisi objek teks terlokalisasi (`{ "eng": "Met at the beginning of the tutorial" }`). Skema fakta memakai `z.looseObject({ game?, override?, value })`.
+4. **Properti tambahan (`passthrough`)**:
+   - Semua objek skema memakai `z.looseObject(...)` agar penambahan field baru oleh API di masa depan tidak menggagalkan proses `sync-data`.
+5. **Pemangkasan locale & serialisasi `/data/*.json`**:
+   - Validasi Zod selalu dijalankan pada respons penuh dari API sebelum pemangkasan.
+   - Setelah validasi lulus, objek teks terlokalisasi (objek non-kosong yang seluruh kuncinya termasuk 15 kode locale resmi API dan seluruh nilainya string) dipangkas agar default hanya menyimpan `ind` dan `eng` (objek non-locale tidak pernah disentuh). Locale tambahan dapat disertakan lewat `--locales=ind,eng,jpn`.
+   - Serialisasi memakai format satu entri per baris (kunci objek diurutkan rekursif, urutan entri numerik) untuk memperkecil ukuran file dan menjaga diff per entri tetap bersih.
+6. **Aturan sharding `/data`**:
+   - Distribusi shard memakai `shard = numericId % N` dengan `N` tetap di `DATA_SHARDS` (`src/lib/config.ts`): `N=4` untuk `furniture` (`data/furniture.0.json`..`3.json`) dan `critter` (`data/critter.0.json`..`3.json`), serta `N=1` untuk kind lainnya (`data/<kind>.json`).
+   - Pagar pengaman ukuran shard adalah `450 KB` (`MAX_SHARD_BYTES`). Jika suatu kind bertumbuh melebihi `450 KB` per shard, naikkan `DATA_SHARDS[kind]` di `src/lib/config.ts` lalu jalankan `npm run sync-data` agar file lama di luar `N` otomatis dibersihkan.

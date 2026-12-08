@@ -1,0 +1,627 @@
+[
+  {
+    "id": "furniture.1101",
+    "slug": "diy-bench",
+    "kind": "furniture",
+    "catalogNo": 1,
+    "name": {
+      "chs": "手工图桌",
+      "cht": "手工圖桌",
+      "deu": "Werkbank",
+      "eng": "DIY Bench",
+      "fra": "Établi de bricolage",
+      "ind": "DIY Bench",
+      "ita": "Banco bricolage",
+      "jpn": "工作台",
+      "kor": "DIY 작업대",
+      "por": "Bancada de Produção",
+      "rus": "Верстак",
+      "spa": "Mesa de bricolaje",
+      "tha": "โต๊ะทำงาน DIY",
+      "tur": "Zanaat Tezgahı",
+      "vie": "Bàn Thủ Công"
+    },
+    "description": {},
+    "visibility": "public",
+    "gameId": "furniture:1101",
+    "icon": "https://cdn.miracleparade.com/icons/1101_Furn_701gongjutai_shougongtuzhuo_b.webp",
+    "setTheme": {
+      "value": null
+    },
+    "category": "other",
+    "size": {
+      "game": {
+        "h": 1,
+        "w": 2
+      },
+      "value": {
+        "h": 1,
+        "w": 2
+      }
+    },
+    "buyPrice": {
+      "game": 60,
+      "value": 60
+    },
+    "sellPrice": {
+      "game": 12,
+      "value": 12
+    },
+    "recipe": {
+      "id": "recipe.111101",
+      "kind": "recipe"
+    },
+    "extra": [
+      {
+        "label": {
+          "chs": "类型",
+          "cht": "類型",
+          "deu": "Typ",
+          "eng": "Type",
+          "fra": "Type",
+          "ind": "Tipe",
+          "ita": "Tipo",
+          "jpn": "種類",
+          "kor": "타입",
+          "por": "Tipo",
+          "rus": "Тип",
+          "spa": "Tipo",
+          "tha": "ประเภท",
+          "tur": "Tür",
+          "vie": "Loại"
+        },
+        "value": {
+          "chs": "制作台",
+          "cht": "製作臺",
+          "deu": "Werkbank",
+          "eng": "Crafting Tables",
+          "fra": "Établis",
+          "ind": "Meja Kerajinan",
+          "ita": "Banchi da lavoro",
+          "jpn": "作業台",
+          "kor": "제작대",
+          "por": "Bancada de criação",
+          "rus": "Верстаки",
+          "spa": "Mesas de trabajo",
+          "tha": "โต๊ะคราฟต์",
+          "tur": "Üretim Masası",
+          "vie": "Bàn Chế Tạo"
+        }
+      },
+      {
+        "label": {
+          "chs": "品质",
+          "cht": "品質",
+          "deu": "Qualität",
+          "eng": "Quality",
+          "fra": "Qualité",
+          "ind": "Kualitas",
+          "ita": "Qualità",
+          "jpn": "品質",
+          "kor": "품질",
+          "por": "Qualidade",
+          "rus": "Качество",
+          "spa": "Calidad",
+          "tha": "คุณภาพ",
+          "tur": "Kalite",
+          "vie": "Phẩm Chất"
+        },
+        "value": {
+          "chs": "普通",
+          "cht": "普通",
+          "deu": "Gewöhnlich",
+          "eng": "Common",
+          "fra": "Normal",
+          "ind": "Biasa",
+          "ita": "Comune",
+          "jpn": "普通",
+          "kor": "노말",
+          "por": "Normal",
+          "rus": "Среднее",
+          "spa": "Normal",
+          "tha": "ทั่วไป",
+          "tur": "Genel",
+          "vie": "Thường"
+        }
+      },
+      {
+        "label": {
+          "chs": "颜色",
+          "cht": "顏色",
+          "deu": "Farbe",
+          "eng": "Color",
+          "fra": "Couleur",
+          "ind": "Warna",
+          "ita": "Colore",
+          "jpn": "色",
+          "kor": "색상",
+          "por": "Cor",
+          "rus": "Цвет",
+          "spa": "Color",
+          "tha": "สี",
+          "tur": "Renk",
+          "vie": "Màu Sắc"
+        },
+        "value": {
+          "chs": "棕色",
+          "cht": "棕色",
+          "deu": "Braun",
+          "eng": "Brown",
+          "fra": "Marron",
+          "ind": "Coklat",
+          "ita": "Marrone",
+          "jpn": "茶色",
+          "kor": "갈색",
+          "por": "Marrom",
+          "rus": "Коричневый",
+          "spa": "Marrón",
+          "tha": "สีน้ำตาล",
+          "tur": "Kahverengi",
+          "vie": "Nâu"
+        }
+      },
+      {
+        "label": {
+          "chs": "材质",
+          "cht": "材質",
+          "deu": "Material",
+          "eng": "Material",
+          "fra": "Matériau",
+          "ind": "Material",
+          "ita": "Materiale",
+          "jpn": "素材",
+          "kor": "재료",
+          "por": "Material",
+          "rus": "Материал",
+          "spa": "Material",
+          "tha": "วัสดุ",
+          "tur": "Malzeme",
+          "vie": "Chất liệu"
+        },
+        "value": {
+          "chs": "金属, 木制",
+          "cht": "金屬, 木製",
+          "deu": "Metall, Holz",
+          "eng": "Metal, Wood",
+          "fra": "Métal, Bois",
+          "ind": "Logam, Kayu",
+          "ita": "Metallo, Legno",
+          "jpn": "金属, 木製",
+          "kor": "금속, 목제",
+          "por": "Metal, Madeira",
+          "rus": "Металл, Дерево",
+          "spa": "Metal, Madera",
+          "tha": "โลหะ, ทำจากไม้",
+          "tur": "Metal, Ahşap",
+          "vie": "Kim Loại, Gỗ"
+        }
+      },
+      {
+        "label": {
+          "chs": "获取途径",
+          "cht": "取得來源",
+          "deu": "Erhältlich durch",
+          "eng": "Obtained from",
+          "fra": "Provenance",
+          "ind": "Didapatkan dari",
+          "ita": "Si ottiene da",
+          "jpn": "入手方法",
+          "kor": "획득 방법",
+          "por": "Obtido em",
+          "rus": "Источник",
+          "spa": "Se obtiene de",
+          "tha": "ได้รับจาก",
+          "tur": "Elde edildiği yer",
+          "vie": "Nguồn nhận"
+        },
+        "value": {
+          "chs": "完成相关备忘事项",
+          "cht": "完成相關備忘事項",
+          "deu": "Entsprechende Memo-Einträge abschließen",
+          "eng": "Memo Task Reward",
+          "fra": "Récompense de tâche Mémo",
+          "ind": "Hadiah memo terkait",
+          "ita": "Ricompensa incarico Promemoria",
+          "jpn": "関連タスクを完了する",
+          "kor": "관련 임무 완료",
+          "por": "Concluir tarefas relacionadas",
+          "rus": "Выполнение задач заметок",
+          "spa": "Completa las tareas de nota relacionadas",
+          "tha": "สำเร็จรายการบันทึกช่วยจำที่เกี่ยวข้อง",
+          "tur": "Not görevi tamamlanarak kazanılır",
+          "vie": "Hoàn Thành Mục Ghi Chú Liên Quan"
+        }
+      }
+    ]
+  },
+  {
+    "id": "furniture.1128",
+    "slug": "fabricart-stool",
+    "kind": "furniture",
+    "catalogNo": 5,
+    "name": {
+      "chs": "布艺小方凳",
+      "cht": "布藝小方凳",
+      "deu": "Eckiger Stoffhocker",
+      "eng": "Fabricart Stool",
+      "fra": "Tabouret artissu",
+      "ind": "Fabricart Stool",
+      "ita": "Sgabello Artessuto",
+      "jpn": "ファブリックスツール",
+      "kor": "패브릭 사각 스툴",
+      "por": "Banquinho Teciarte",
+      "rus": "Табуретка с обивкой",
+      "spa": "Taburete de telarte",
+      "tha": "เก้าอี้สตูลผ้าทรงเหลี่ยม",
+      "tur": "Küçük Kumaş Tabure",
+      "vie": "Ghế Đẩu Vuông Vải"
+    },
+    "description": {},
+    "visibility": "public",
+    "gameId": "furniture:1128",
+    "icon": "https://cdn.miracleparade.com/icons/1128_Furn_102zuoyi_buyixiaofangdeng_b.webp",
+    "setTheme": {
+      "value": null
+    },
+    "category": "basic",
+    "size": {
+      "game": {
+        "h": 1,
+        "w": 1
+      },
+      "value": {
+        "h": 1,
+        "w": 1
+      }
+    },
+    "buyPrice": {
+      "game": 220,
+      "value": 220
+    },
+    "sellPrice": {
+      "game": 44,
+      "value": 44
+    },
+    "extra": [
+      {
+        "label": {
+          "chs": "类型",
+          "cht": "類型",
+          "deu": "Typ",
+          "eng": "Type",
+          "fra": "Type",
+          "ind": "Tipe",
+          "ita": "Tipo",
+          "jpn": "種類",
+          "kor": "타입",
+          "por": "Tipo",
+          "rus": "Тип",
+          "spa": "Tipo",
+          "tha": "ประเภท",
+          "tur": "Tür",
+          "vie": "Loại"
+        },
+        "value": {
+          "chs": "座椅",
+          "cht": "座椅",
+          "deu": "Stuhl",
+          "eng": "Seating",
+          "fra": "Sièges",
+          "ind": "Kursi",
+          "ita": "Sedute",
+          "jpn": "イス・チェア",
+          "kor": "의자",
+          "por": "Assentos",
+          "rus": "Сиденья",
+          "spa": "Asiento",
+          "tha": "ที่นั่ง",
+          "tur": "Oturak",
+          "vie": "Ghế Ngồi"
+        }
+      },
+      {
+        "label": {
+          "chs": "品质",
+          "cht": "品質",
+          "deu": "Qualität",
+          "eng": "Quality",
+          "fra": "Qualité",
+          "ind": "Kualitas",
+          "ita": "Qualità",
+          "jpn": "品質",
+          "kor": "품질",
+          "por": "Qualidade",
+          "rus": "Качество",
+          "spa": "Calidad",
+          "tha": "คุณภาพ",
+          "tur": "Kalite",
+          "vie": "Phẩm Chất"
+        },
+        "value": {
+          "chs": "普通",
+          "cht": "普通",
+          "deu": "Gewöhnlich",
+          "eng": "Common",
+          "fra": "Normal",
+          "ind": "Biasa",
+          "ita": "Comune",
+          "jpn": "普通",
+          "kor": "노말",
+          "por": "Normal",
+          "rus": "Среднее",
+          "spa": "Normal",
+          "tha": "ทั่วไป",
+          "tur": "Genel",
+          "vie": "Thường"
+        }
+      },
+      {
+        "label": {
+          "chs": "颜色",
+          "cht": "顏色",
+          "deu": "Farbe",
+          "eng": "Color",
+          "fra": "Couleur",
+          "ind": "Warna",
+          "ita": "Colore",
+          "jpn": "色",
+          "kor": "색상",
+          "por": "Cor",
+          "rus": "Цвет",
+          "spa": "Color",
+          "tha": "สี",
+          "tur": "Renk",
+          "vie": "Màu Sắc"
+        },
+        "value": {
+          "chs": "白色, 黄色",
+          "cht": "白色, 黃色",
+          "deu": "Weiß, Gelb",
+          "eng": "White, Yellow",
+          "fra": "Blanc, Jaune",
+          "ind": "Putih, Kuning",
+          "ita": "Bianco, Giallo",
+          "jpn": "白色, 黄色",
+          "kor": "흰색, 노란색",
+          "por": "Branco, Amarelo",
+          "rus": "Белый, Жёлтый",
+          "spa": "Blanco, Amarillo",
+          "tha": "สีขาว, สีเหลือง",
+          "tur": "Beyaz, Sarı",
+          "vie": "Trắng, Vàng"
+        }
+      },
+      {
+        "label": {
+          "chs": "材质",
+          "cht": "材質",
+          "deu": "Material",
+          "eng": "Material",
+          "fra": "Matériau",
+          "ind": "Material",
+          "ita": "Materiale",
+          "jpn": "素材",
+          "kor": "재료",
+          "por": "Material",
+          "rus": "Материал",
+          "spa": "Material",
+          "tha": "วัสดุ",
+          "tur": "Malzeme",
+          "vie": "Chất liệu"
+        },
+        "value": {
+          "chs": "木制, 布艺",
+          "cht": "木製, 布藝",
+          "deu": "Holz, Stoff",
+          "eng": "Wood, Fabric",
+          "fra": "Bois, Tissu",
+          "ind": "Kayu, Kain",
+          "ita": "Legno, Tessuto",
+          "jpn": "木製, ファブリック",
+          "kor": "목제, 패브릭",
+          "por": "Madeira, Tecido",
+          "rus": "Дерево, Текстиль",
+          "spa": "Madera, Tela",
+          "tha": "ทำจากไม้, ผ้า",
+          "tur": "Ahşap, Kumaş",
+          "vie": "Gỗ, Đồ Vải"
+        }
+      }
+    ]
+  },
+  {
+    "id": "furniture.1132",
+    "slug": "retro-sideboard",
+    "kind": "furniture",
+    "catalogNo": 6,
+    "name": {
+      "chs": "复古长条储物柜",
+      "cht": "復古長收納櫃",
+      "deu": "Langer Retro-Schrank",
+      "eng": "Retro Sideboard",
+      "fra": "Commode allongée rétro",
+      "ind": "Retro Long Storage Cabinet",
+      "ita": "Mobile contenitore lungo retrò",
+      "jpn": "レトロなロングキャビネット",
+      "kor": "레트로 수납장",
+      "por": "Armário Retrô Longo",
+      "rus": "Длинный ретро-шкафчик",
+      "spa": "Armario de almacenamiento alargado retro",
+      "tha": "ตู้เก็บของทรงยาววินเทจ",
+      "tur": "Retro Uzun Saklama Dolabı",
+      "vie": "Tủ Cất Trữ Dài Phục Cổ"
+    },
+    "description": {},
+    "visibility": "public",
+    "gameId": "furniture:1132",
+    "icon": "https://cdn.miracleparade.com/icons/1132_Furn_105guizi_fuguchangtiaochuwugui_b.webp",
+    "setTheme": {
+      "value": null
+    },
+    "category": "basic",
+    "size": {
+      "game": {
+        "h": 1,
+        "w": 2
+      },
+      "value": {
+        "h": 1,
+        "w": 2
+      }
+    },
+    "buyPrice": {
+      "game": 380,
+      "value": 380
+    },
+    "sellPrice": {
+      "game": 76,
+      "value": 76
+    },
+    "extra": [
+      {
+        "label": {
+          "chs": "类型",
+          "cht": "類型",
+          "deu": "Typ",
+          "eng": "Type",
+          "fra": "Type",
+          "ind": "Tipe",
+          "ita": "Tipo",
+          "jpn": "種類",
+          "kor": "타입",
+          "por": "Tipo",
+          "rus": "Тип",
+          "spa": "Tipo",
+          "tha": "ประเภท",
+          "tur": "Tür",
+          "vie": "Loại"
+        },
+        "value": {
+          "chs": "柜子",
+          "cht": "櫃子",
+          "deu": "Schrank",
+          "eng": "Cabinets",
+          "fra": "Armoires",
+          "ind": "Lemari",
+          "ita": "Armadi",
+          "jpn": "キャビネット",
+          "kor": "수납장",
+          "por": "Armário",
+          "rus": "Шкафы",
+          "spa": "Armarios",
+          "tha": "ตู้",
+          "tur": "Dolap",
+          "vie": "Tủ"
+        }
+      },
+      {
+        "label": {
+          "chs": "品质",
+          "cht": "品質",
+          "deu": "Qualität",
+          "eng": "Quality",
+          "fra": "Qualité",
+          "ind": "Kualitas",
+          "ita": "Qualità",
+          "jpn": "品質",
+          "kor": "품질",
+          "por": "Qualidade",
+          "rus": "Качество",
+          "spa": "Calidad",
+          "tha": "คุณภาพ",
+          "tur": "Kalite",
+          "vie": "Phẩm Chất"
+        },
+        "value": {
+          "chs": "普通",
+          "cht": "普通",
+          "deu": "Gewöhnlich",
+          "eng": "Common",
+          "fra": "Normal",
+          "ind": "Biasa",
+          "ita": "Comune",
+          "jpn": "普通",
+          "kor": "노말",
+          "por": "Normal",
+          "rus": "Среднее",
+          "spa": "Normal",
+          "tha": "ทั่วไป",
+          "tur": "Genel",
+          "vie": "Thường"
+        }
+      },
+      {
+        "label": {
+          "chs": "颜色",
+          "cht": "顏色",
+          "deu": "Farbe",
+          "eng": "Color",
+          "fra": "Couleur",
+          "ind": "Warna",
+          "ita": "Colore",
+          "jpn": "色",
+          "kor": "색상",
+          "por": "Cor",
+          "rus": "Цвет",
+          "spa": "Color",
+          "tha": "สี",
+          "tur": "Renk",
+          "vie": "Màu Sắc"
+        },
+        "value": {
+          "chs": "棕色",
+          "cht": "棕色",
+          "deu": "Braun",
+          "eng": "Brown",
+          "fra": "Marron",
+          "ind": "Coklat",
+          "ita": "Marrone",
+          "jpn": "茶色",
+          "kor": "갈색",
+          "por": "Marrom",
+          "rus": "Коричневый",
+          "spa": "Marrón",
+          "tha": "สีน้ำตาล",
+          "tur": "Kahverengi",
+          "vie": "Nâu"
+        }
+      },
+      {
+        "label": {
+          "chs": "材质",
+          "cht": "材質",
+          "deu": "Material",
+          "eng": "Material",
+          "fra": "Matériau",
+          "ind": "Material",
+          "ita": "Materiale",
+          "jpn": "素材",
+          "kor": "재료",
+          "por": "Material",
+          "rus": "Материал",
+          "spa": "Material",
+          "tha": "วัสดุ",
+          "tur": "Malzeme",
+          "vie": "Chất liệu"
+        },
+        "value": {
+          "chs": "木制",
+          "cht": "木製",
+          "deu": "Holz",
+          "eng": "Wood",
+          "fra": "Bois",
+          "ind": "Kayu",
+          "ita": "Legno",
+          "jpn": "木製",
+          "kor": "목제",
+          "por": "Madeira",
+          "rus": "Дерево",
+          "spa": "Madera",
+          "tha": "ทำจากไม้",
+          "tur": "Ahşap",
+          "vie": "Gỗ"
+        }
+      }
+    ]
+  }
+]

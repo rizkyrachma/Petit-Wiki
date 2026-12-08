@@ -1,0 +1,43 @@
+{
+  "name": "Miracle Parade API",
+  "version": "v1",
+  "docs": "/docs",
+  "kinds": [
+    "neighbor",
+    "critter",
+    "crop",
+    "forage",
+    "furniture",
+    "clothing",
+    "recipe",
+    "planetoid",
+    "currency",
+    "shop",
+    "guide"
+  ],
+  "locales": [
+    "eng",
+    "chs",
+    "cht",
+    "fra",
+    "deu",
+    "spa",
+    "por",
+    "rus",
+    "jpn",
+    "kor",
+    "tha",
+    "vie",
+    "ind",
+    "tur",
+    "ita"
+  ],
+  "datasets": [
+    "calendar",
+    "news",
+    "official-posts"
+  ],
+  "news": "/v1/news",
+  "officialPosts": "/v1/official-posts",
+  "export": "/v1/export"
+}

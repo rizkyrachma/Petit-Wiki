@@ -1,8 +1,6 @@
 # Aturan proyek
 docs/reference/
 .agents/skills/antislop/
-# Aktifkan baris berikut jika izin data belum jelas (sync-data lokal saja)
-# /data/
 
 # Dependensi dan build Next.js / TypeScript
 node_modules/
