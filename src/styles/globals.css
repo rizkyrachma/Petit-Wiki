@@ -1,1 +1,219 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Dunia malam */
+  --color-night-top: #1b2764;
+  --color-night-bottom: #34609f;
+  --color-night-sky: #5ba4d6;
+  --color-star-gold: #ffe08a;
+  --color-star-white: #ffffff;
+  --color-avatar-bg: #1b2764;
+  --color-avatar-ring: #3c4f95;
+  --color-avatar-ring-active: #f2b705;
+
+  /* Dunia krem */
+  --color-cream-bg: #e9e2cd;
+  --color-cream-card: #f5f0e1;
+  --color-cream-border: #fbf8ee;
+  --color-cream-divider: #cdbf9f;
+  --color-ink-primary: #5c3d26;
+  --color-ink-secondary: #6f5b45;
+  --color-ink-on-yellow: #4a2f1b;
+
+  /* Cokelat gelap dan aksen */
+  --color-brown-nav: #3a2f29;
+  --color-brown-footer: #4b403a;
+  --color-yellow-primary: #ffc72c;
+  --color-yellow-edge: #d9a21b;
+  --color-yellow-soft: #ffe08a;
+  --color-teal: #2f7f93;
+  --color-leaf: #8fb38c;
+  --color-orange: #f07a2b;
+  --color-form-blue: #3f83f8;
+  --color-button-dark: #141414;
+
+  /* Radius */
+  --radius-badge: 16px;
+  --radius-card: 28px;
+  --radius-frame: 40px;
+  --radius-nav: 44px;
+  --radius-pill: 9999px;
+
+  /* Ketebalan border */
+  --border-ring: 3px;
+  --border-card: 4px;
+  --border-frame: 8px;
+
+  /* Bayangan solid tanpa blur */
+  --shadow-card: 0 8px 0 rgba(150, 130, 95, 0.28);
+  --shadow-card-press: 0 4px 0 rgba(150, 130, 95, 0.28);
+  --shadow-button: 0 4px 0 #d9a21b;
+  --shadow-frame: 0 10px 0 rgba(150, 130, 95, 0.28);
+
+  /* Kurva gerak dan durasi */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@utility border-ring {
+  border-width: var(--border-ring);
+}
+
+@utility border-card {
+  border-width: var(--border-card);
+}
+
+@utility border-frame {
+  border-width: var(--border-frame);
+}
+
+@utility bg-cream-dots {
+  background-color: var(--color-cream-bg);
+  background-image:
+    radial-gradient(rgb(150 130 95 / 0.14) 1.25px, transparent 1.5px),
+    radial-gradient(rgb(251 248 238 / 0.45) 1.25px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+@utility bg-night-gradient {
+  background-color: var(--color-night-top);
+  background-image: linear-gradient(
+    180deg,
+    var(--color-night-top) 0%,
+    var(--color-night-bottom) 100%
+  );
+}
+
+@utility bg-night-stars {
+  background-color: var(--color-night-top);
+  background-image:
+    radial-gradient(circle, rgb(255 224 138 / 0.85) 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(255 255 255 / 0.65) 1.25px, transparent 1.75px),
+    radial-gradient(circle, rgb(255 224 138 / 0.35) 1px, transparent 1.5px),
+    radial-gradient(circle, rgb(255 255 255 / 0.25) 1px, transparent 1.5px),
+    linear-gradient(
+      180deg,
+      var(--color-night-top) 0%,
+      var(--color-night-bottom) 100%
+    );
+  background-size:
+    199px 199px,
+    137px 137px,
+    263px 263px,
+    173px 173px,
+    100% 100%;
+  background-position:
+    18px 24px,
+    72px 54px,
+    114px 18px,
+    40px 108px,
+    0 0;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: var(--star-opacity, 0.8);
+    scale: 1;
+  }
+  50% {
+    opacity: calc(var(--star-opacity, 0.8) * 0.45);
+    scale: 0.92;
+  }
+}
+
+@utility animate-twinkle {
+  opacity: var(--star-opacity, 0.8);
+  animation: star-twinkle var(--twinkle-duration, 4s) var(--ease-standard)
+    var(--twinkle-delay, 0s) infinite;
+}
+
+@utility divider-dotted-cream {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 6px;
+  background-image: radial-gradient(
+    circle,
+    var(--color-cream-divider) 1.5px,
+    transparent 1.75px
+  );
+  background-size: 10px 6px;
+  background-position: center;
+  background-repeat: repeat-x;
+
+  &::before,
+  &::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--color-cream-divider);
+    flex-shrink: 0;
+  }
+
+  &::after {
+    margin-left: auto;
+  }
+}
+
+@utility divider-dotted-night {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 6px;
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.35) 1.5px,
+    transparent 1.75px
+  );
+  background-size: 10px 6px;
+  background-position: center;
+  background-repeat: repeat-x;
+
+  &::before,
+  &::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.8);
+    flex-shrink: 0;
+  }
+
+  &::after {
+    margin-left: auto;
+  }
+}
+
+@utility shadow-paper {
+  box-shadow:
+    0 6px 0 var(--color-cream-border),
+    0 12px 0 rgba(150, 130, 95, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
