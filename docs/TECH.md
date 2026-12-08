@@ -40,10 +40,10 @@ Endpoint: GET /v1/{kind}?limit=&offset= dan GET /v1/{kind}/{slug}.
 lib/relations.ts membangun indeks saat build: item -> disukai oleh NPC, dipakai di resep, bahan resep; NPC -> hadiah yang disukai.
 
 ## Gambar
-Field icon (URL penuh .webp dari API) boleh dipakai. Simpan hanya URL-nya di data; dilarang mengunduh atau menyimpan file gambar di repo, /public, atau server. Tampilkan lewat tag <img> yang menunjuk ke URL sumber, dengan placeholder berinisial buatan sendiri sebagai cadangan jika gagal dimuat.
+Field icon (URL penuh .webp dari API) boleh dipakai. Simpan hanya URL-nya di data; dilarang mengunduh atau menyimpan file gambar di repo, /public, atau server. Tampilkan lewat tag <img> yang menunjuk ke URL sumber, dengan placeholder berinisial buatan sendiri sebagai cadangan jika gagal dimuat. Jika nanti memakai Content-Security-Policy, `img-src` harus mengizinkan domain dari `ALLOWED_IMAGE_DOMAINS` di `src/lib/config.ts`.
 
 ## Rendering dan SEO
-generateStaticParams untuk halaman detail, revalidate 3600 untuk halaman berbasis data. Metadata, canonical, Open Graph, sitemap.xml, robots.txt di setiap halaman.
+Semua halaman berbasis data dibangun statis saat build (`generateStaticParams`), tanpa ISR (`revalidate`), karena data hanya berubah lewat `sync-data` dan deploy ulang. Metadata, canonical, Open Graph, sitemap.xml, robots.txt di setiap halaman.
 
 ## Kualitas
 npm run lint, tsc --noEmit, npm test harus lulus. Lighthouse mobile: Performance >= 90, Accessibility >= 95, SEO >= 95. Uji di 360, 768, 1280 px.

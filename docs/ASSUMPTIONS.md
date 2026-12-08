@@ -36,3 +36,9 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
 6. **Aturan sharding `/data`**:
    - Distribusi shard memakai `shard = numericId % N` dengan `N` tetap di `DATA_SHARDS` (`src/lib/config.ts`): `N=4` untuk `furniture` (`data/furniture.0.json`..`3.json`) dan `critter` (`data/critter.0.json`..`3.json`), serta `N=1` untuk kind lainnya (`data/<kind>.json`).
    - Pagar pengaman ukuran shard adalah `450 KB` (`MAX_SHARD_BYTES`). Jika suatu kind bertumbuh melebihi `450 KB` per shard, naikkan `DATA_SHARDS[kind]` di `src/lib/config.ts` lalu jalankan `npm run sync-data` agar file lama di luar `N` otomatis dibersihkan.
+7. **Aturan helper data (`src/lib/data.ts`)**:
+   - Modul memakai `import "server-only"` agar data JSON penuh tidak ikut ke bundel peramban.
+   - Pembacaan fakta hanya menggunakan `fact.value` (karena dokumentasi Miracle Parade menjamin `value` sudah mencerminkan `override`); nilai `null`/`undefined` ditampilkan sebagai `"Belum tercatat"`, sementara `game` dan `override` tetap disimpan di data.
+   - Kelangkaan (`getQuality`) dibaca dari `furniture.extra[]` berlabel Inggris `"Quality"`, dipetakan berdasarkan nilai Inggris ke kunci stabil (`common`, `uncommon`, `rare`, `stellar`, `miracle`, atau `unknown` jika tidak cocok; tidak memakai teks Indonesia sebagai kunci), dengan label lokal lewat `t()`.
+   - Domain sumber gambar yang diizinkan (`cdn.miracleparade.com`) disimpan di `ALLOWED_IMAGE_DOMAINS` pada `src/lib/config.ts` dan diverifikasi bersama protokol `https:` oleh `getIconUrl()`.
+   - Referensi yatim (`getEntryById`, `resolveRef`) mengembalikan `null` tanpa melempar galat.
