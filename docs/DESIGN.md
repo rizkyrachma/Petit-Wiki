@@ -1,4 +1,4 @@
-# DESIGN.md — Petit Planet Wiki (Fan Project)
+# DESIGN.md — Petit Wiki (Fan Project)
 
 Dokumen ini hanya membahas **desain**: tampilan, nuansa, tata letak, komponen visual, interaksi, dan gaya bahasa. Hal teknis tidak dibahas di sini.
 
@@ -35,10 +35,10 @@ Peralihan antar-bagian memakai **bentuk bukit/gelombang melengkung**, bukan gari
 
 ## 2. Identitas dan Aturan Aset
 
-- **Nama dan logo buatan sendiri** (`NAMA_SITUS`). Wordmark tebal berhuruf kapital, tanpa meniru logo resmi.
+- **Nama situs: Petit Wiki.** Logo dan wordmark buatan sendiri, tebal berhuruf kapital, tanpa meniru logo resmi game. Karena nama memuat kata "Petit", bentuk dan warna logo harus jelas berbeda dari logo game agar tidak terlihat seperti situs resmi.
 - **Dilarang** memakai: ilustrasi karakter, artwork latar, logo, font resmi, ikon media sosial yang sudah distilisasi game, lencana rating, atau teks dari situs resmi.
 - **Semua ilustrasi dibuat sendiri**: planet bulat sederhana dengan cincin, bintang membulat, bukit melengkung, awan, daun. Gunakan bentuk datar berwarna dengan sedikit gradasi.
-- **Placeholder item/NPC:** lingkaran atau kotak bulat dengan inisial; ganti dengan gambar asli hanya jika izin penggunaan sudah jelas.
+- **Ikon item dan NPC** diambil dari URL ikon yang disediakan API data dan hanya ditautkan, tidak disalin atau diunggah ulang. **Placeholder** berupa lingkaran atau kotak bulat dengan inisial dipakai sebagai cadangan saat ikon sedang dimuat atau gagal dimuat. Ikon hanya muncul sebagai gambar kecil bermakna, bukan sebagai dekorasi latar.
 - **Footer wajib** memuat disclaimer: *"Proyek penggemar, tidak resmi, tidak berafiliasi dengan HoYoverse/miHoYo. Seluruh hak atas game dan kontennya milik pemiliknya."* dan atribusi sumber data (Miracle Parade).
 - **Tanpa iklan** dan tanpa elemen penjualan.
 
@@ -86,7 +86,7 @@ Peralihan antar-bagian memakai **bentuk bukit/gelombang melengkung**, bukan gari
 - Kuning dipakai hemat dan hanya untuk hal aktif/penting. Satu tombol kuning utama per bagian.
 - **Latar teks di dunia malam harus tetap gelap-sedang** (tidak lebih terang dari `#34609F`); bagian terang gradien hanya untuk dekorasi.
 - Teks di atas kuning memakai cokelat tua (`#4A2F1B`), bukan putih.
-- Rarity dan kategori tidak boleh dibedakan dengan warna saja.
+- Kualitas item dan kategori tidak boleh dibedakan dengan warna saja. Selalu sertakan label teks dan penanda bentuk.
 
 ---
 
@@ -175,6 +175,7 @@ Setiap komponen punya keadaan: **biasa, hover, ditekan, fokus, nonaktif**. Fokus
 ### 6.7 Lencana dan chip
 - Lencana kategori/peran: persegi bulat, warna sesuai kategori, teks putih (atau cokelat bila di atas kuning).
 - Chip filter: pil krem bertepi tebal; aktif berlatar kuning.
+- Chip daftar preferensi NPC (misalnya "Juga menyukai", "Juga tidak menyukai", "Gaya rumah favorit"): teks bebas dipecah per koma menjadi deretan chip krem kecil tanpa tautan, dengan judul kelompok miring tebal di atasnya. Berbeda dari kartu item hadiah yang bisa diketuk. Kelompok yang tidak punya isi disembunyikan, bukan ditampilkan kosong.
 
 ### 6.8 Footer
 - Cokelat gelap dengan tepi atas gelombang melengkung dari krem, tekstur titik halus.
@@ -189,6 +190,38 @@ Setiap komponen punya keadaan: **biasa, hover, ditekan, fokus, nonaktif**. Fokus
 | Kosong | Ilustrasi planet mungil buatan sendiri + kalimat ramah |
 | Tidak ditemukan | Pesan ramah + saran |
 | Galat | Pesan jelas tanpa menyalahkan + tombol coba lagi |
+| Ikon sedang dimuat | Kotak berbingkai netral dengan ukuran dan bingkai Kualitas yang sama dengan hasil akhir, tanpa pergeseran tata letak |
+| Ikon gagal dimuat atau kosong | Placeholder berinisial buatan sendiri di dalam bingkai yang sama, tanpa pesan galat yang mengganggu |
+| Bagian data kosong (mis. hadiah yang disukai) | Bagian disembunyikan, atau satu baris "Belum tercatat" bila bagian itu penting |
+
+### 6.10 Kualitas item (menggantikan istilah rarity)
+
+Game menyebut tingkat kelangkaan item sebagai **Kualitas** dan memiliki 5 tingkat, dari yang paling umum sampai paling istimewa. Nama di antarmuka mengikuti game. Saat ini hanya furniture yang terkonfirmasi memiliki Kualitas. Jenis item lain memakai bingkai netral sampai datanya ada.
+
+| Kunci | Label (Indonesia) | Label (Inggris) | Warna bingkai (provisional) | Penanda bentuk |
+|---|---|---|---|---|
+| common | Biasa | Common | `#CDBF9F` (krem tua) | Tanpa titik |
+| uncommon | Berkualitas | Uncommon | `#8FB38C` (hijau daun) | 1 titik |
+| rare | Langka | Rare | `#4A7BC8` (biru) | 2 titik |
+| stellar | Stellar | Stellar | `#8A63C7` (ungu) | 3 titik, kilau halus |
+| miracle | Miracle | Miracle | `#F2B705` (emas) | 4 titik, kilau halus |
+| (tidak ditemukan) | Belum tercatat | - | `#CDBF9F` putus-putus | Tanpa titik |
+
+Aturan:
+- Bingkai Kualitas mengelilingi ikon item (ItemSlot). Label teks muncul sebagai chip kecil berlatar krem dengan teks cokelat tua (`#5C3D26`) agar kontras lulus di semua tingkat. Teks tidak diletakkan langsung di atas warna bingkai.
+- Penanda bentuk (jumlah titik) wajib ada selain warna dan label, supaya tingkat tetap terbaca bagi pengguna yang tidak membedakan warna.
+- Kilau pada Stellar dan Miracle sangat halus dan mati bila preferensi "kurangi gerakan" aktif.
+- Di daftar yang padat, label boleh disingkat menjadi penanda titik saja, tetapi label lengkap tetap muncul pada halaman detail dan tersedia sebagai teks alternatif.
+- Filter Kualitas berupa lima chip dengan label teks, mengikuti urutan tingkat. Satu chip aktif berlatar kuning seperti chip filter lain.
+- Warna di atas masih estimasi. Ambil warna final dengan eyedropper dari referensi, lalu perbarui tabel.
+
+### 6.11 Ikon item dan avatar NPC (dari API)
+
+- Ukuran ikon tetap di setiap konteks (daftar, detail, slot, avatar pemilih) dan rasio dikunci agar halaman tidak melompat saat gambar dimuat.
+- Ikon item berada di dalam ItemSlot: kotak bulat berbingkai Kualitas dengan latar krem muda. Avatar NPC berupa lingkaran dengan cincin sesuai aturan avatar pemilih (cincin emas bila terpilih).
+- Ikon dimuat malas pada daftar panjang. Tiga keadaan wajib dirancang: memuat, berhasil, gagal (lihat bagian 6.9). Bingkai tidak berubah di ketiga keadaan itu.
+- Setiap ikon bermakna memiliki teks alternatif berupa nama entri. Ikon yang hanya mengulang teks di sebelahnya boleh diberi teks alternatif kosong.
+- Gambar ikon tidak diberi efek yang mengubah bentuk aslinya (tanpa distorsi, tanpa potongan yang menutupi isi ikon).
 
 ---
 
@@ -225,7 +258,7 @@ Durasi 150-250 ms. Hormati preferensi "kurangi gerakan": matikan kedipan, pantul
 Nama NPC terpilih besar di kiri, lencana peran, ringkasan; deretan avatar pemilih di bawahnya; ilustrasi besar di kanan.
 
 ### 8.3 Daftar & detail item (dunia krem)
-Bilah pencarian + chip filter + tab kategori; grid kartu/slot item di atas latar krem bertekstur; detail item berupa kartu krem berisi statistik dan relasi.
+Bilah pencarian + chip filter (kategori, Kualitas, harga) + tab kategori; grid kartu/slot item berbingkai Kualitas di atas latar krem bertekstur; detail item berupa kartu krem berisi statistik dan relasi.
 
 ### 8.4 Berita / Guide (dunia krem, pola halaman News)
 Bingkai gambar + tab + daftar bertitik; guide memakai kolom isi di kartu krem lebar dengan daftar isi samping di desktop.
@@ -286,7 +319,7 @@ Desain dimulai dari layar ponsel 360 px, lalu diperluas. Tidak ada gulir horizon
 
 - Kontras teks minimal **4,5:1**. Perhatikan: teks sekunder krem (`#6F5B45`) lulus; teks putih di atas biru langit terang **tidak** lulus, jadi jangan letakkan teks di sana.
 - Menu aktif tidak hanya berwarna kuning: ada garis bawah dan titik.
-- Rarity/kategori punya label teks atau ikon, bukan warna saja.
+- Kualitas dan kategori punya label teks dan penanda bentuk, bukan warna saja.
 - Target sentuh minimal 44 x 44 px (menu, tab, chip, tombol).
 - Fokus keyboard terlihat jelas.
 - Gambar bermakna punya teks alternatif; dekorasi disembunyikan dari pembaca layar.
@@ -306,10 +339,13 @@ Desain dimulai dari layar ponsel 360 px, lalu diperluas. Tidak ada gulir horizon
 - [ ] Kontras teks lulus 4,5:1 di semua latar.
 - [ ] Responsif sesuai bagian 8.6: rapi di 360, 390, 768, 1024, 1280, 1440 px; navigasi bawah di ponsel; tanpa gulir horizontal.
 - [ ] Semua komponen punya keadaan biasa, hover, ditekan, fokus, nonaktif, memuat, kosong, galat.
+- [ ] Kualitas item punya 5 tingkat dengan warna, label teks, dan jumlah titik; tingkat tidak ditemukan tampil sebagai "Belum tercatat".
+- [ ] Ikon dari API ditautkan (bukan disalin), punya placeholder cadangan, dan bingkainya tidak bergeser saat memuat atau gagal.
 
 ## 12. Pertanyaan Terbuka
 
 - [ ] Verifikasi warna dengan eyedropper dari screenshot asli.
-- [ ] Nama situs dan arah wordmark.
-- [ ] Apakah ada izin memakai gambar asli, atau semuanya placeholder?
+- [ ] Arah wordmark dan logo Petit Wiki (harus berbeda jelas dari logo game).
+- [ ] Konfirmasi izin hotlink ikon dari CDN sumber lewat GitHub issue sebelum situs dipublikasikan.
+- [ ] Warna final 5 tingkat Kualitas (ambil dengan eyedropper dari referensi).
 - [ ] Font padanan (Nunito/Baloo 2) sudah sesuai kesan, atau perlu opsi lain?
