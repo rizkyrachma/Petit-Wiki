@@ -29,7 +29,11 @@ import {
   localeToDataLang,
   SUPPORTED_LOCALES,
 } from "@/lib/i18n";
-import { getItemRelations, getRecipeDetails } from "@/lib/relations";
+import {
+  getItemRelations,
+  getRecipeDetails,
+  getSetPieces,
+} from "@/lib/relations";
 
 export const dynamicParams = false;
 
@@ -89,6 +93,8 @@ function formatCoins(
 
 const OBTAIN_LABELS = new Set([
   "obtained from",
+  "where you get it",
+  "where you spend it",
   "picked from",
   "grown from",
   "how to grow",
@@ -117,16 +123,23 @@ function renderRelatedItemSlot(
   const displayName = qtySuffix ? `${baseName} (${qtySuffix})` : baseName;
   const quality =
     entry.kind === "furniture" ? getQuality(entry, dataLang) : null;
+  const iconUrl =
+    getIconUrl(entry) ??
+    (entry.kind === "furniture-set" || entry.kind === "outfit-set"
+      ? (getSetPieces(entry.id).map((p) => getIconUrl(p)).find(Boolean) ?? null)
+      : null);
   const href =
     entry.kind === "neighbor"
       ? `/${locale}/neighbors/${entry.slug}`
-      : `/${locale}/items/${entry.kind}/${entry.slug}`;
+      : isItemKind(entry.kind)
+        ? `/${locale}/items/${entry.kind}/${entry.slug}`
+        : undefined;
 
   return (
     <ItemSlot
       key={`${entry.id}-${qtySuffix ?? ""}`}
       name={displayName}
-      iconUrl={getIconUrl(entry)}
+      iconUrl={iconUrl}
       qualityKey={quality?.key}
       qualityLabel={quality?.label}
       compactQuality
@@ -173,7 +186,7 @@ export default async function ItemDetailPage({
       ? getFactValue(entry.buyPrice)
       : entry.kind === "crop"
         ? readNumericFact(entry, "seedPrice")
-        : null;
+        : readNumericFact(entry, "buyPrice");
   const sellPrice =
     entry.kind === "furniture"
       ? getFactValue(entry.sellPrice)
@@ -210,17 +223,28 @@ export default async function ItemDetailPage({
   const relations = getItemRelations(entry.id);
   const recipeDetails =
     entry.kind === "recipe" ? getRecipeDetails(entry.id) : null;
+  const setPieces =
+    entry.kind === "furniture-set" || entry.kind === "outfit-set"
+      ? getSetPieces(entry.id)
+      : [];
+  const heroIconUrl =
+    getIconUrl(entry) ??
+    (setPieces.map((piece) => getIconUrl(piece)).find(Boolean) ?? null);
 
   const hasObtainInfo =
     obtainRows.length > 0 ||
     relations.producedByRecipes.length > 0 ||
     Boolean(recipeDetails?.output) ||
-    Boolean(recipeDetails && recipeDetails.materials.length > 0);
+    Boolean(recipeDetails && recipeDetails.materials.length > 0) ||
+    setPieces.length > 0;
 
   const hasRelations =
     relations.lovedBy.length > 0 ||
     relations.dislikedBy.length > 0 ||
-    relations.usedInRecipes.length > 0;
+    relations.usedInRecipes.length > 0 ||
+    relations.partOfSets.length > 0 ||
+    relations.usedInShops.length > 0 ||
+    relations.usedInBanners.length > 0;
 
   const backHref =
     kind === "furniture" ? `/${locale}/items` : `/${locale}/items?tab=${kind}`;
@@ -239,7 +263,7 @@ export default async function ItemDetailPage({
             className={`relative inline-flex shrink-0 items-center justify-center self-start rounded-slot p-4 bg-gradient-to-b from-star-white/35 to-transparent ${slotTintClass} ${slotShimmerClass}`}
           >
             <ItemIcon
-              src={getIconUrl(entry)}
+              src={heroIconUrl}
               name={name}
               size="lg"
               bgClass="bg-transparent"
@@ -300,6 +324,12 @@ export default async function ItemDetailPage({
                   <StatRow
                     label={messages.detail.size}
                     value={`${furnitureSize.w} x ${furnitureSize.h}`}
+                  />
+                )}
+                {setPieces.length > 0 && (
+                  <StatRow
+                    label={messages.detail.pieceCountLabel}
+                    value={`${setPieces.length} ${messages.detail.pieceUnit}`}
                   />
                 )}
                 {extraStatRows.map((row) => (
@@ -411,6 +441,19 @@ export default async function ItemDetailPage({
                 </div>
               )}
 
+              {setPieces.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-base font-extrabold italic text-ink-primary">
+                    {messages.detail.setPiecesHeading}
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {setPieces.map((piece) =>
+                      renderRelatedItemSlot(piece, locale, dataLang),
+                    )}
+                  </div>
+                </div>
+              )}
+
               {!hasObtainInfo && (
                 <p className="text-sm font-bold text-ink-secondary">
                   {messages.detail.unrecorded}
@@ -519,6 +562,61 @@ export default async function ItemDetailPage({
                             `x${usage.qty}`,
                           ),
                         )}
+                      </div>
+                    </div>
+                  )}
+
+                  {relations.partOfSets.length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="text-base font-extrabold italic text-ink-primary">
+                        {messages.detail.partOfSetsHeading}
+                      </h3>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {relations.partOfSets.map((setEntry) =>
+                          renderRelatedItemSlot(setEntry, locale, dataLang),
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {relations.usedInShops.length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="text-base font-extrabold italic text-ink-primary">
+                        {messages.detail.usedInShopsHeading}
+                      </h3>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {relations.usedInShops.map((shop) => (
+                          <GameCard
+                            key={shop.id}
+                            href={`/${locale}/world?tab=shop`}
+                            className="p-3.5"
+                          >
+                            <p className="truncate text-base font-black italic text-ink-primary">
+                              {t(shop.name, dataLang) || shop.slug}
+                            </p>
+                          </GameCard>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {relations.usedInBanners.length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="text-base font-extrabold italic text-ink-primary">
+                        {messages.detail.usedInBannersHeading}
+                      </h3>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {relations.usedInBanners.map((banner) => (
+                          <GameCard
+                            key={banner.id}
+                            href={`/${locale}/world?tab=banner`}
+                            className="p-3.5"
+                          >
+                            <p className="truncate text-base font-black italic text-ink-primary">
+                              {t(banner.name, dataLang) || banner.slug}
+                            </p>
+                          </GameCard>
+                        ))}
                       </div>
                     </div>
                   )}

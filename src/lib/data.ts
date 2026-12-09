@@ -63,19 +63,24 @@ export {
   UNRECORDED_LABEL,
 } from "@/lib/format";
 
-export type ItemEntry = Furniture | Forage | Recipe | Critter | Crop;
+export type ItemEntry =
+  | Furniture
+  | FurnitureSet
+  | Clothing
+  | OutfitSet
+  | Recipe
+  | GeneralItem
+  | Critter
+  | Forage
+  | Crop
+  | Currency;
 
 export type WikiEntry =
   | Neighbor
   | ItemEntry
-  | Clothing
   | Planetoid
-  | Currency
   | Shop
   | Guide
-  | FurnitureSet
-  | OutfitSet
-  | GeneralItem
   | Islet
   | Banner;
 
@@ -242,18 +247,32 @@ export function getFurnitureBySlug(slug: string): Furniture | null {
   return getFurniture().find((item) => item.slug === slug) ?? null;
 }
 
+export function getGuideBySlug(slug: string): Guide | null {
+  return getGuides().find((item) => item.slug === slug) ?? null;
+}
+
 export function getItemsByKind(kind: ItemKind): ItemEntry[] {
   switch (kind) {
     case "furniture":
       return getFurniture();
+    case "furniture-set":
+      return getFurnitureSets();
+    case "clothing":
+      return getClothing();
+    case "outfit-set":
+      return getOutfitSets();
     case "recipe":
       return getRecipes();
+    case "item":
+      return getGeneralItems();
     case "critter":
       return getCritters();
     case "forage":
       return getForage();
     case "crop":
       return getCrops();
+    case "currency":
+      return getCurrencies();
   }
 }
 

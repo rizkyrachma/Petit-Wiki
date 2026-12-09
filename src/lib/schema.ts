@@ -147,14 +147,34 @@ export type Banner = z.infer<typeof bannerSchema>;
 export const bannerListSchema = z.array(bannerSchema);
 
 export const calendarDatasetSchema = z.looseObject({
-  market: z.array(z.looseObject({})),
-  seasons: z.array(z.looseObject({})),
+  market: z.array(
+    z.looseObject({
+      start: z.string(),
+      end: z.string(),
+      groups: z.array(
+        z.looseObject({
+          crops: z.array(localizedTextSchema),
+          value: z.number(),
+        }),
+      ),
+    }),
+  ),
+  seasons: z.array(
+    z.looseObject({
+      start: z.string(),
+      end: z.string(),
+      season: z.string(),
+    }),
+  ),
 });
 export type CalendarDataset = z.infer<typeof calendarDatasetSchema>;
 
 export const newsEntrySchema = z.looseObject({
   id: z.string().min(1),
   date: z.string().min(1),
+  category: z.string().optional(),
+  officialTitle: z.string().optional(),
+  sourceUrl: z.string().optional(),
   title: localizedTextSchema,
   summary: localizedTextSchema.optional(),
 });

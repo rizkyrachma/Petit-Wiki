@@ -21,10 +21,15 @@ export type SyncKind = keyof typeof DATA_SHARDS;
 
 export const ITEM_KINDS = [
   "furniture",
+  "furniture-set",
+  "clothing",
+  "outfit-set",
   "recipe",
+  "item",
   "critter",
   "forage",
   "crop",
+  "currency",
 ] as const;
 
 export type ItemKind = (typeof ITEM_KINDS)[number];

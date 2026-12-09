@@ -36,7 +36,7 @@ function buildSwitchedHref(pathname: string, from: Locale, to: Locale): string {
 function resolveRouteActiveId(pathname: string): string | null {
   if (pathname.includes("/neighbors")) return "neighbors";
   if (pathname.includes("/items")) return "items";
-  if (pathname.includes("/guides")) return "guides";
+  if (pathname.includes("/guides") || pathname.includes("/news")) return "guides";
   if (pathname.includes("/search")) return "search";
   return null;
 }
@@ -48,10 +48,11 @@ export function LocaleTopBar({ locale }: LocaleTopBarProps) {
   const switchHref = buildSwitchedHref(pathname, locale, nextLocale);
 
   const routeActiveId = resolveRouteActiveId(pathname);
+  const isHomeRoute = pathname === `/${locale}`;
   const [sectionActiveId, setSectionActiveId] = useState<string>("home");
 
   useEffect(() => {
-    if (routeActiveId) return;
+    if (!isHomeRoute) return;
 
     const syncFromScroll = () => {
       const atBottom =
@@ -97,15 +98,15 @@ export function LocaleTopBar({ locale }: LocaleTopBarProps) {
       window.removeEventListener("scroll", syncFromScroll);
       window.removeEventListener("hashchange", syncFromHash);
     };
-  }, [routeActiveId, pathname]);
+  }, [isHomeRoute, pathname]);
 
-  const activeId = routeActiveId ?? sectionActiveId;
+  const activeId = routeActiveId ?? (isHomeRoute ? sectionActiveId : "");
 
   const navItems: NavItem[] = [
     { id: "home", label: messages.nav.home, href: `/${locale}` },
     { id: "neighbors", label: messages.nav.neighbors, href: `/${locale}/neighbors` },
     { id: "items", label: messages.nav.items, href: `/${locale}/items` },
-    { id: "guides", label: messages.nav.guides, href: `/${locale}#terbaru` },
+    { id: "guides", label: messages.nav.guides, href: `/${locale}/guides` },
     { id: "search", label: messages.nav.search, href: `/${locale}#pencarian` },
   ];
 

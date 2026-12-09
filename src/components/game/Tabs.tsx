@@ -12,6 +12,7 @@ export interface TabItem {
 export interface TabsProps {
   items: readonly TabItem[];
   defaultTabId?: string;
+  onChange?: (tabId: string) => void;
   ariaLabel?: string;
   className?: string;
 }
@@ -19,6 +20,7 @@ export interface TabsProps {
 export function Tabs({
   items,
   defaultTabId,
+  onChange,
   ariaLabel = "Kategori tab",
   className = "",
 }: TabsProps) {
@@ -55,6 +57,7 @@ export function Tabs({
       event.preventDefault();
       const target = items[nextIndex];
       setActiveId(target.id);
+      onChange?.(target.id);
       const button = document.getElementById(`${baseId}-tab-${target.id}`);
       button?.focus();
     }
@@ -80,7 +83,10 @@ export function Tabs({
                 aria-controls={`${baseId}-panel-${item.id}`}
                 disabled={item.disabled}
                 tabIndex={isActive ? 0 : -1}
-                onClick={() => setActiveId(item.id)}
+                onClick={() => {
+                  setActiveId(item.id);
+                  onChange?.(item.id);
+                }}
                 onKeyDown={(e) => handleKeyDown(e, index)}
                 className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-pill px-5 py-2 text-base font-extrabold italic transition-transform duration-150 ease-snappy disabled:opacity-45 ${
                   isActive

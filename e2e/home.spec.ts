@@ -53,12 +53,13 @@ test.describe("Beranda /[locale] dan layout global", () => {
     await expect(itemSlots).toHaveCount(6);
     await itemSlots.nth(1).click();
 
-    // Bagian Terbaru: FrameCard, Tabs, ListRow, dan Lihat Selengkapnya.
+    // Bagian Terbaru: FrameCard, Tabs, ListRow nyata, dan Lihat Selengkapnya menuju /id/guides.
     const latestSection = page.locator("#terbaru");
     await latestSection.getByRole("button", { name: "Slide berikutnya" }).click();
     await latestSection.getByRole("tab", { name: "Panduan", exact: true }).click();
-    await latestSection.getByRole("button", { name: "Lihat Selengkapnya" }).click();
-    await expect(latestSection.locator("[role='status']")).toBeVisible();
+    await expect(
+      latestSection.getByRole("link", { name: "Lihat Selengkapnya" }),
+    ).toHaveAttribute("href", "/id/guides");
 
     // Sorotan NPC: 3 NPC nyata (Manna, Medowlyn, Rebella) dengan AvatarPicker interaktif.
     const npcSection = page.locator("#sorotan-npc");

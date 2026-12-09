@@ -2,11 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { getItemByKindAndSlug, getNeighborBySlug } from "@/lib/data";
+import {
+  getCurrencies,
+  getFurnitureSets,
+  getItemByKindAndSlug,
+  getNeighborBySlug,
+  getOutfitSets,
+} from "@/lib/data";
 import {
   getItemRelations,
   getNeighborGifts,
   getRecipeDetails,
+  getSetPieces,
 } from "@/lib/relations";
 
 describe("relations.ts (indeks relasi dua arah)", () => {
@@ -68,10 +75,38 @@ describe("relations.ts (indeks relasi dua arah)", () => {
       dislikedBy: [],
       producedByRecipes: [],
       usedInRecipes: [],
+      partOfSets: [],
+      usedInShops: [],
+      usedInBanners: [],
     });
     expect(getRecipeDetails("recipe.tidak-ada")).toEqual({
       output: null,
       materials: [],
     });
+    expect(getSetPieces("furniture-set.tidak-ada")).toEqual([]);
+  });
+
+  it("mengindeks relasi dua arah furniture-set, outfit-set, dan mata uang di toko/banner", () => {
+    const firstFurnSet = getFurnitureSets()[0];
+    const furnPieces = getSetPieces(firstFurnSet.id);
+    expect(furnPieces.length).toBeGreaterThan(0);
+    expect(
+      getItemRelations(furnPieces[0].id).partOfSets.some(
+        (s) => s.id === firstFurnSet.id,
+      ),
+    ).toBe(true);
+
+    const firstOutfitSet = getOutfitSets()[0];
+    const outfitPieces = getSetPieces(firstOutfitSet.id);
+    expect(outfitPieces.length).toBeGreaterThan(0);
+    expect(
+      getItemRelations(outfitPieces[0].id).partOfSets.some(
+        (s) => s.id === firstOutfitSet.id,
+      ),
+    ).toBe(true);
+
+    const dough = getCurrencies().find((c) => c.slug === "dough");
+    expect(dough).toBeDefined();
+    expect(getItemRelations(dough!.id).usedInShops.length).toBeGreaterThan(0);
   });
 });

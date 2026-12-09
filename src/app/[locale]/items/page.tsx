@@ -12,6 +12,7 @@ import {
   t,
   type ItemEntry,
 } from "@/lib/data";
+import { getSetPieces } from "@/lib/relations";
 import {
   getItemsMessages,
   isSupportedLocale,
@@ -32,6 +33,52 @@ function readNumericFact(entry: ItemEntry, field: "buyPrice" | "sellPrice" | "se
   return null;
 }
 
+const CLOTHING_CATEGORY_LABELS: Record<"ind" | "eng", Record<string, string>> = {
+  ind: {
+    hair: "Rambut",
+    shoes: "Sepatu",
+    bottom: "Bawahan",
+    top: "Atasan",
+    dress: "Gaun",
+    socks: "Kaus Kaki",
+    hat: "Topi",
+    face: "Wajah",
+    accessory: "Aksesori",
+    other: "Lainnya",
+  },
+  eng: {
+    hair: "Hair",
+    shoes: "Shoes",
+    bottom: "Bottom",
+    top: "Top",
+    dress: "Dress",
+    socks: "Socks",
+    hat: "Hat",
+    face: "Face",
+    accessory: "Accessory",
+    other: "Other",
+  },
+};
+
+const GENERAL_ITEM_CATEGORY_LABELS: Record<"ind" | "eng", Record<string, string>> = {
+  ind: {
+    tool: "Alat",
+    "gift-box": "Kotak Hadiah",
+    blueprint: "Cetak Biru",
+    consumable: "Konsumsi",
+    material: "Bahan",
+    other: "Lainnya",
+  },
+  eng: {
+    tool: "Tool",
+    "gift-box": "Gift Box",
+    blueprint: "Blueprint",
+    consumable: "Consumable",
+    material: "Material",
+    other: "Other",
+  },
+};
+
 function readSubCategory(
   entry: ItemEntry,
   dataLang: "ind" | "eng",
@@ -43,6 +90,38 @@ function readSubCategory(
       return { key: typeEng.toLowerCase(), label: typeLoc ?? typeEng };
     }
     return { key: entry.category.toLowerCase(), label: entry.category };
+  }
+  if (entry.kind === "clothing") {
+    const rawCat = (entry as Record<string, unknown>).category;
+    if (typeof rawCat === "string" && rawCat.trim().length > 0) {
+      const normalized = rawCat.trim().toLowerCase();
+      return {
+        key: normalized,
+        label:
+          CLOTHING_CATEGORY_LABELS[dataLang][normalized] ??
+          normalized.charAt(0).toUpperCase() + normalized.slice(1),
+      };
+    }
+    return { key: null, label: null };
+  }
+  if (entry.kind === "item") {
+    const rawCat = (entry as Record<string, unknown>).category;
+    if (typeof rawCat === "string" && rawCat.trim().length > 0) {
+      const normalized = rawCat.trim().toLowerCase();
+      return {
+        key: normalized,
+        label:
+          GENERAL_ITEM_CATEGORY_LABELS[dataLang][normalized] ??
+          normalized.charAt(0).toUpperCase() + normalized.slice(1),
+      };
+    }
+    return { key: null, label: null };
+  }
+  if (entry.kind === "furniture-set" || entry.kind === "outfit-set") {
+    return { key: null, label: null };
+  }
+  if (entry.kind === "currency") {
+    return { key: null, label: null };
   }
   if (entry.kind === "recipe") {
     const dishEng = getExtraText(entry, "Dish type", "eng");
@@ -84,6 +163,19 @@ function readSubCategory(
   return { key: null, label: null };
 }
 
+function resolveCatalogIcon(entry: ItemEntry): string | null {
+  const direct = getIconUrl(entry);
+  if (direct) return direct;
+  if (entry.kind === "furniture-set" || entry.kind === "outfit-set") {
+    const pieces = getSetPieces(entry.id);
+    for (const piece of pieces) {
+      const pieceIcon = getIconUrl(piece);
+      if (pieceIcon) return pieceIcon;
+    }
+  }
+  return null;
+}
+
 function toCatalogDto(
   entry: ItemEntry,
   dataLang: "ind" | "eng",
@@ -93,7 +185,9 @@ function toCatalogDto(
     dataLang,
   );
   const quality =
-    entry.kind === "furniture" || entry.kind === "recipe"
+    entry.kind === "furniture" ||
+    entry.kind === "recipe" ||
+    entry.kind === "clothing"
       ? getQuality(entry, dataLang)
       : null;
   const effectiveQuality =
@@ -104,7 +198,8 @@ function toCatalogDto(
   const price =
     entry.kind === "furniture"
       ? (getFactValue(entry.buyPrice) ?? getFactValue(entry.sellPrice))
-      : (readNumericFact(entry, "sellPrice") ??
+      : (readNumericFact(entry, "buyPrice") ??
+        readNumericFact(entry, "sellPrice") ??
         readNumericFact(entry, "seedPrice"));
 
   return {
@@ -113,7 +208,7 @@ function toCatalogDto(
     kind: entry.kind,
     catalogNo: entry.catalogNo,
     name: t(entry.name, dataLang) || entry.slug,
-    iconUrl: getIconUrl(entry),
+    iconUrl: resolveCatalogIcon(entry),
     categoryKey,
     categoryLabel,
     qualityKey: effectiveQuality?.key ?? null,

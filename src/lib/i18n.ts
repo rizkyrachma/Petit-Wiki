@@ -640,10 +640,15 @@ export interface ItemsMessages {
   pageSubtitle: string;
   tabs: {
     furniture: string;
+    "furniture-set": string;
+    clothing: string;
+    "outfit-set": string;
     recipe: string;
+    item: string;
     critter: string;
     forage: string;
     crop: string;
+    currency: string;
   };
   filters: {
     searchLabel: string;
@@ -696,6 +701,12 @@ export interface ItemsMessages {
     lovedByHeading: string;
     dislikedByHeading: string;
     usedInRecipesHeading: string;
+    setPiecesHeading: string;
+    partOfSetsHeading: string;
+    usedInShopsHeading: string;
+    usedInBannersHeading: string;
+    pieceCountLabel: string;
+    pieceUnit: string;
     noRelations: string;
     coinUnit: string;
     unrecorded: string;
@@ -712,10 +723,15 @@ const ITEMS_MESSAGES: Record<Locale, ItemsMessages> = {
     pageSubtitle: "Telusuri furnitur, resep, makhluk, hasil alam, dan tanaman beserta tingkat Kualitas dan harganya.",
     tabs: {
       furniture: "Furnitur",
+      "furniture-set": "Set Furnitur",
+      clothing: "Pakaian",
+      "outfit-set": "Set Pakaian",
       recipe: "Resep",
+      item: "Item",
       critter: "Makhluk",
       forage: "Hasil Alam",
       crop: "Tanaman",
+      currency: "Mata Uang",
     },
     filters: {
       searchLabel: "Cari nama item",
@@ -768,7 +784,13 @@ const ITEMS_MESSAGES: Record<Locale, ItemsMessages> = {
       lovedByHeading: "Disukai oleh Tetangga",
       dislikedByHeading: "Tidak Disukai oleh Tetangga",
       usedInRecipesHeading: "Dipakai di Resep",
-      noRelations: "Belum tercatat relasi dengan tetangga atau resep.",
+      setPiecesHeading: "Bagian dalam Set",
+      partOfSetsHeading: "Bagian dari Set",
+      usedInShopsHeading: "Dipakai di Toko",
+      usedInBannersHeading: "Dipakai di Starsea Call",
+      pieceCountLabel: "Jumlah Bagian",
+      pieceUnit: "bagian",
+      noRelations: "Belum tercatat relasi untuk item ini.",
       coinUnit: "Koin",
       unrecorded: "Belum tercatat",
     },
@@ -782,10 +804,15 @@ const ITEMS_MESSAGES: Record<Locale, ItemsMessages> = {
     pageSubtitle: "Browse furniture, recipes, critters, forage, and crops with Quality tiers and prices.",
     tabs: {
       furniture: "Furniture",
+      "furniture-set": "Furniture Sets",
+      clothing: "Clothing",
+      "outfit-set": "Outfit Sets",
       recipe: "Recipes",
+      item: "Items",
       critter: "Critters",
       forage: "Forage",
       crop: "Crops",
+      currency: "Currencies",
     },
     filters: {
       searchLabel: "Search item name",
@@ -838,12 +865,381 @@ const ITEMS_MESSAGES: Record<Locale, ItemsMessages> = {
       lovedByHeading: "Loved by Neighbors",
       dislikedByHeading: "Disliked by Neighbors",
       usedInRecipesHeading: "Used in Recipes",
-      noRelations: "No neighbor or recipe relations recorded yet.",
+      setPiecesHeading: "Pieces in This Set",
+      partOfSetsHeading: "Part of Set",
+      usedInShopsHeading: "Used in Shops",
+      usedInBannersHeading: "Used in Starsea Call",
+      pieceCountLabel: "Piece Count",
+      pieceUnit: "pieces",
+      noRelations: "No relations recorded for this entry yet.",
       coinUnit: "Coins",
       unrecorded: "Not recorded",
     },
   },
 };
+
+export interface WorldMessages {
+  metaTitle: string;
+  metaDescription: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  tabs: {
+    planetoid: string;
+    islet: string;
+    banner: string;
+    shop: string;
+  };
+  filters: {
+    searchLabel: string;
+    searchPlaceholder: string;
+    galaxyLabel: string;
+    galaxyAll: string;
+    typeLabel: string;
+    typeAll: string;
+    resultSuffix: string;
+    reset: string;
+  };
+  labels: {
+    biome: string;
+    unlock: string;
+    galaxy: string;
+    type: string;
+    tiers: string;
+    creatures: string;
+    specialties: string;
+    status: string;
+    currencies: string;
+    featured: string;
+    keeper: string;
+    unrecorded: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+}
+
+const WORLD_MESSAGES: Record<Locale, WorldMessages> = {
+  id: {
+    metaTitle: "Dunia dan Ekonomi | Petit Wiki",
+    metaDescription: "Data Starsea, pulau kecil, Starsea Call, dan toko di Petit Planet.",
+    pageTitle: "Dunia dan Ekonomi",
+    pageSubtitle: "Jelajahi planetoid Starsea, pulau kecil, undian Starsea Call, dan daftar toko.",
+    tabs: {
+      planetoid: "Starsea",
+      islet: "Islet",
+      banner: "Starsea Call",
+      shop: "Toko",
+    },
+    filters: {
+      searchLabel: "Cari nama pulau",
+      searchPlaceholder: "Cari nama islet...",
+      galaxyLabel: "Galaksi",
+      galaxyAll: "Semua galaksi",
+      typeLabel: "Tipe pulau",
+      typeAll: "Semua tipe",
+      resultSuffix: "entri",
+      reset: "Atur Ulang",
+    },
+    labels: {
+      biome: "Bioma",
+      unlock: "Cara Membuka",
+      galaxy: "Galaksi",
+      type: "Tipe",
+      tiers: "Tingkat",
+      creatures: "Makhluk",
+      specialties: "Kekhasan Pulau",
+      status: "Status",
+      currencies: "Mata Uang",
+      featured: "Item Unggulan",
+      keeper: "Penjaga Toko",
+      unrecorded: "Belum tercatat",
+      emptyTitle: "Tidak ada data yang cocok",
+      emptyDescription: "Ubah filter galaksi, tipe, atau kata kunci pencarian.",
+    },
+  },
+  en: {
+    metaTitle: "World and Economy | Petit Wiki",
+    metaDescription: "Starsea planetoids, islets, Starsea Call banners, and shops in Petit Planet.",
+    pageTitle: "World and Economy",
+    pageSubtitle: "Explore Starsea planetoids, islets, Starsea Call pools, and shop listings.",
+    tabs: {
+      planetoid: "Starsea",
+      islet: "Islets",
+      banner: "Starsea Call",
+      shop: "Shops",
+    },
+    filters: {
+      searchLabel: "Search islet name",
+      searchPlaceholder: "Search islet name...",
+      galaxyLabel: "Galaxy",
+      galaxyAll: "All galaxies",
+      typeLabel: "Islet type",
+      typeAll: "All types",
+      resultSuffix: "entries",
+      reset: "Reset",
+    },
+    labels: {
+      biome: "Biome",
+      unlock: "How to Unlock",
+      galaxy: "Galaxy",
+      type: "Type",
+      tiers: "Tiers",
+      creatures: "Creatures",
+      specialties: "Specialties",
+      status: "Status",
+      currencies: "Currencies",
+      featured: "Featured Items",
+      keeper: "Shopkeeper",
+      unrecorded: "Not recorded",
+      emptyTitle: "No matching entries",
+      emptyDescription: "Try changing the galaxy, type, or search filter.",
+    },
+  },
+};
+
+export function getWorldMessages(locale: Locale): WorldMessages {
+  return WORLD_MESSAGES[locale];
+}
+
+export interface CalendarMessages {
+  metaTitle: string;
+  metaDescription: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  tabs: {
+    market: string;
+    calendar: string;
+  };
+  market: {
+    heading: string;
+    subheading: string;
+    periodLabel: string;
+    valuePrefix: string;
+    coinUnit: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    resultSuffix: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    reset: string;
+  };
+  calendar: {
+    seasonsHeading: string;
+    birthdaysHeading: string;
+    periodLabel: string;
+    seasonNames: Record<string, string>;
+  };
+}
+
+const CALENDAR_MESSAGES: Record<Locale, CalendarMessages> = {
+  id: {
+    metaTitle: "Pasar dan Kalender | Petit Wiki",
+    metaDescription: "Jadwal harga panen Pasar, rotasi musim, dan ulang tahun tetangga Petit Planet.",
+    pageTitle: "Pasar dan Kalender",
+    pageSubtitle: "Pantau rotasi harga panen di Pasar, jadwal musim, dan ulang tahun seluruh tetangga.",
+    tabs: {
+      market: "Pasar",
+      calendar: "Kalender",
+    },
+    market: {
+      heading: "Jadwal Harga Panen",
+      subheading: "Rentang tanggal dan daftar tanaman dengan nilai jual yang tercatat.",
+      periodLabel: "Periode",
+      valuePrefix: "Nilai",
+      coinUnit: "Koin",
+      searchLabel: "Cari nama tanaman di pasar",
+      searchPlaceholder: "Cari nama tanaman...",
+      resultSuffix: "jadwal",
+      emptyTitle: "Tidak ada jadwal pasar yang cocok",
+      emptyDescription: "Coba kata kunci tanaman lain atau atur ulang pencarian.",
+      reset: "Atur Ulang",
+    },
+    calendar: {
+      seasonsHeading: "Jadwal Musim",
+      birthdaysHeading: "Ulang Tahun Tetangga",
+      periodLabel: "Periode",
+      seasonNames: {
+        spring: "Musim Semi",
+        summer: "Musim Panas",
+        autumn: "Musim Gugur",
+        fall: "Musim Gugur",
+        winter: "Musim Dingin",
+      },
+    },
+  },
+  en: {
+    metaTitle: "Market and Calendar | Petit Wiki",
+    metaDescription: "Market crop price schedules, season rotations, and neighbor birthdays in Petit Planet.",
+    pageTitle: "Market and Calendar",
+    pageSubtitle: "Check Market crop price windows, season dates, and neighbor birthdays.",
+    tabs: {
+      market: "Market",
+      calendar: "Calendar",
+    },
+    market: {
+      heading: "Crop Price Schedule",
+      subheading: "Date windows and featured crop groups with their recorded sell value.",
+      periodLabel: "Period",
+      valuePrefix: "Value",
+      coinUnit: "Coins",
+      searchLabel: "Search crop name in market",
+      searchPlaceholder: "Search crop name...",
+      resultSuffix: "schedules",
+      emptyTitle: "No matching market schedules",
+      emptyDescription: "Try another crop name or reset the search.",
+      reset: "Reset",
+    },
+    calendar: {
+      seasonsHeading: "Season Schedule",
+      birthdaysHeading: "Neighbor Birthdays",
+      periodLabel: "Period",
+      seasonNames: {
+        spring: "Spring",
+        summer: "Summer",
+        autumn: "Autumn",
+        fall: "Autumn",
+        winter: "Winter",
+      },
+    },
+  },
+};
+
+export function getCalendarMessages(locale: Locale): CalendarMessages {
+  return CALENDAR_MESSAGES[locale];
+}
+
+export interface GuidesMessages {
+  metaTitle: string;
+  metaDescription: string;
+  detailMetaTitleSuffix: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  categoryAll: string;
+  resultSuffix: string;
+  reset: string;
+  emptyTitle: string;
+  emptyDescription: string;
+  backToGuides: string;
+  updatedLabel: string;
+  generalCategory: string;
+  categoryLabels: Record<string, string>;
+  noNotes: string;
+}
+
+const GUIDES_MESSAGES: Record<Locale, GuidesMessages> = {
+  id: {
+    metaTitle: "Panduan | Petit Wiki",
+    metaDescription: "Kumpulan panduan bermain, cara mencari Dough, kode penukaran, dan tips Petit Planet.",
+    detailMetaTitleSuffix: "Panduan | Petit Wiki",
+    pageTitle: "Panduan Bermain",
+    pageSubtitle: "Pelajari dasar permainan, cara mendapatkan mata uang, hingga tips harian Petit Planet.",
+    searchLabel: "Cari judul panduan",
+    searchPlaceholder: "Cari panduan...",
+    categoryAll: "Semua kategori",
+    resultSuffix: "panduan",
+    reset: "Atur Ulang",
+    emptyTitle: "Tidak ada panduan yang cocok",
+    emptyDescription: "Coba ubah kategori atau kata kunci pencarian.",
+    backToGuides: "Kembali ke Daftar Panduan",
+    updatedLabel: "Diperbarui",
+    generalCategory: "Umum",
+    categoryLabels: {
+      basics: "Dasar",
+      money: "Ekonomi",
+    },
+    noNotes: "Catatan lengkap panduan belum tercatat.",
+  },
+  en: {
+    metaTitle: "Guides | Petit Wiki",
+    metaDescription: "Gameplay guides, Dough earning tips, redeem codes, and walkthroughs for Petit Planet.",
+    detailMetaTitleSuffix: "Guide | Petit Wiki",
+    pageTitle: "Guides",
+    pageSubtitle: "Read beginner walkthroughs, currency guides, and daily tips for Petit Planet.",
+    searchLabel: "Search guide title",
+    searchPlaceholder: "Search guides...",
+    categoryAll: "All categories",
+    resultSuffix: "guides",
+    reset: "Reset",
+    emptyTitle: "No matching guides",
+    emptyDescription: "Try another category or search term.",
+    backToGuides: "Back to Guides",
+    updatedLabel: "Updated",
+    generalCategory: "General",
+    categoryLabels: {
+      basics: "Basics",
+      money: "Money",
+    },
+    noNotes: "Full guide notes are not recorded yet.",
+  },
+};
+
+export function getGuidesMessages(locale: Locale): GuidesMessages {
+  return GUIDES_MESSAGES[locale];
+}
+
+export interface NewsMessages {
+  metaTitle: string;
+  metaDescription: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  categoryAll: string;
+  resultSuffix: string;
+  reset: string;
+  emptyTitle: string;
+  emptyDescription: string;
+  readSource: string;
+  categoryLabels: Record<string, string>;
+}
+
+const NEWS_MESSAGES: Record<Locale, NewsMessages> = {
+  id: {
+    metaTitle: "Berita | Petit Wiki",
+    metaDescription: "Daftar pengumuman, acara, dan kabar terbaru Petit Planet.",
+    pageTitle: "Berita dan Pengumuman",
+    pageSubtitle: "Ringkasan kabar, acara, dan pemberitahuan resmi terbaru dari Petit Planet.",
+    searchLabel: "Cari judul berita",
+    searchPlaceholder: "Cari berita...",
+    categoryAll: "Semua kategori",
+    resultSuffix: "berita",
+    reset: "Atur Ulang",
+    emptyTitle: "Tidak ada berita yang cocok",
+    emptyDescription: "Coba ubah filter kategori atau kata kunci pencarian.",
+    readSource: "Baca Sumber",
+    categoryLabels: {
+      notice: "Pemberitahuan",
+      event: "Acara",
+      guide: "Panduan",
+      news: "Berita",
+    },
+  },
+  en: {
+    metaTitle: "News | Petit Wiki",
+    metaDescription: "Latest announcements, events, and updates for Petit Planet.",
+    pageTitle: "News and Announcements",
+    pageSubtitle: "Curated summaries of official notices, events, and updates for Petit Planet.",
+    searchLabel: "Search news title",
+    searchPlaceholder: "Search news...",
+    categoryAll: "All categories",
+    resultSuffix: "articles",
+    reset: "Reset",
+    emptyTitle: "No matching news",
+    emptyDescription: "Try changing the category or search term.",
+    readSource: "Read Source",
+    categoryLabels: {
+      notice: "Notice",
+      event: "Event",
+      guide: "Guide",
+      news: "News",
+    },
+  },
+};
+
+export function getNewsMessages(locale: Locale): NewsMessages {
+  return NEWS_MESSAGES[locale];
+}
 
 export function getItemsMessages(locale: Locale): ItemsMessages {
   return ITEMS_MESSAGES[locale];

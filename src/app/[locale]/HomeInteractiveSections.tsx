@@ -243,14 +243,40 @@ function SlideArtwork({ variant }: { variant: 0 | 1 | 2 }) {
   );
 }
 
+export interface LatestRowDto {
+  id: string;
+  category: string;
+  date: string;
+  title: string;
+  href: string;
+}
+
+export interface LatestSlideDto {
+  id: string;
+  title: string;
+  caption: string;
+}
+
 export function HomeLatestSection({
   messages,
+  slides: realSlides,
+  newsRows,
+  guideRows,
+  updateRows,
+  newsHref,
+  guidesHref,
 }: {
   messages: HomeMessages["latest"];
+  slides: readonly LatestSlideDto[];
+  newsRows: readonly LatestRowDto[];
+  guideRows: readonly LatestRowDto[];
+  updateRows: readonly LatestRowDto[];
+  newsHref: string;
+  guidesHref: string;
 }) {
-  const [notice, setNotice] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("news");
 
-  const slides: FrameSlide[] = messages.slides.map((slide, index) => ({
+  const slides: FrameSlide[] = realSlides.map((slide, index) => ({
     id: slide.id,
     title: slide.title,
     caption: slide.caption,
@@ -263,13 +289,13 @@ export function HomeLatestSection({
       label: messages.tabs.news,
       content: (
         <div>
-          {messages.rows.news.map((row) => (
+          {newsRows.map((row) => (
             <ListRow
-              key={row.title}
+              key={row.id}
               category={row.category}
               date={row.date}
               title={row.title}
-              onClick={() => setNotice(row.title)}
+              href={row.href}
             />
           ))}
         </div>
@@ -280,13 +306,13 @@ export function HomeLatestSection({
       label: messages.tabs.guides,
       content: (
         <div>
-          {messages.rows.guides.map((row) => (
+          {guideRows.map((row) => (
             <ListRow
-              key={row.title}
+              key={row.id}
               category={row.category}
               date={row.date}
               title={row.title}
-              onClick={() => setNotice(row.title)}
+              href={row.href}
             />
           ))}
         </div>
@@ -297,19 +323,21 @@ export function HomeLatestSection({
       label: messages.tabs.updates,
       content: (
         <div>
-          {messages.rows.updates.map((row) => (
+          {updateRows.map((row) => (
             <ListRow
-              key={row.title}
+              key={row.id}
               category={row.category}
               date={row.date}
               title={row.title}
-              onClick={() => setNotice(row.title)}
+              href={row.href}
             />
           ))}
         </div>
       ),
     },
   ];
+
+  const viewAllHref = activeTab === "guides" ? guidesHref : newsHref;
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
@@ -318,20 +346,12 @@ export function HomeLatestSection({
       </div>
 
       <GameCard className="min-w-0 space-y-5 lg:col-span-7">
-        <Tabs items={tabItems} />
+        <Tabs items={tabItems} onChange={setActiveTab} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <PillButton
-            variant="cream"
-            onClick={() => setNotice(messages.viewAllNotice)}
-          >
+          <PillButton variant="cream" href={viewAllHref}>
             {messages.viewAll}
           </PillButton>
-          {notice && (
-            <p role="status" className="text-sm font-bold text-ink-secondary">
-              {notice}
-            </p>
-          )}
         </div>
       </GameCard>
     </div>

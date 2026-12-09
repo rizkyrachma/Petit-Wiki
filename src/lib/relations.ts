@@ -1,13 +1,25 @@
 import "server-only";
 import { z } from "zod";
 import {
+  getBanners,
   getFurniture,
+  getFurnitureSets,
   getNeighbors,
+  getOutfitSets,
   getRecipes,
+  getShops,
   resolveRef,
   type WikiEntry,
 } from "@/lib/data";
-import { entityRefSchema, type Neighbor, type Recipe } from "@/lib/schema";
+import {
+  entityRefSchema,
+  type Banner,
+  type FurnitureSet,
+  type Neighbor,
+  type OutfitSet,
+  type Recipe,
+  type Shop,
+} from "@/lib/schema";
 
 export interface RecipeMaterialEntry {
   entry: WikiEntry;
@@ -40,11 +52,16 @@ export interface NeighborGifts {
   disliked: WikiEntry[];
 }
 
+export type SetEntry = FurnitureSet | OutfitSet;
+
 export interface ItemRelations {
   lovedBy: Neighbor[];
   dislikedBy: Neighbor[];
   producedByRecipes: ProducedByRecipeEntry[];
   usedInRecipes: UsedInRecipeEntry[];
+  partOfSets: SetEntry[];
+  usedInShops: Shop[];
+  usedInBanners: Banner[];
 }
 
 const recipeMaterialSchema = z.object({
@@ -58,13 +75,34 @@ const recipeRelationFieldsSchema = z.object({
   materials: z.array(recipeMaterialSchema).optional(),
 });
 
+const setPiecesSchema = z.object({
+  pieces: z.array(entityRefSchema).optional(),
+});
+
+const currencyRefsSchema = z.object({
+  currencies: z.array(entityRefSchema).optional(),
+});
+
 interface RelationIndex {
   neighborGifts: Map<string, NeighborGifts>;
   itemRelations: Map<string, ItemRelations>;
   recipeDetails: Map<string, RecipeDetails>;
+  setPieces: Map<string, WikiEntry[]>;
 }
 
 let cachedIndex: RelationIndex | null = null;
+
+function createEmptyItemRelations(): ItemRelations {
+  return {
+    lovedBy: [],
+    dislikedBy: [],
+    producedByRecipes: [],
+    usedInRecipes: [],
+    partOfSets: [],
+    usedInShops: [],
+    usedInBanners: [],
+  };
+}
 
 function getOrCreateItemRelations(
   map: Map<string, ItemRelations>,
@@ -72,12 +110,7 @@ function getOrCreateItemRelations(
 ): ItemRelations {
   const existing = map.get(itemId);
   if (existing) return existing;
-  const created: ItemRelations = {
-    lovedBy: [],
-    dislikedBy: [],
-    producedByRecipes: [],
-    usedInRecipes: [],
-  };
+  const created = createEmptyItemRelations();
   map.set(itemId, created);
   return created;
 }
@@ -88,6 +121,7 @@ function buildRelationIndex(): RelationIndex {
   const neighborGifts = new Map<string, NeighborGifts>();
   const itemRelations = new Map<string, ItemRelations>();
   const recipeDetails = new Map<string, RecipeDetails>();
+  const setPieces = new Map<string, WikiEntry[]>();
 
   for (const neighbor of getNeighbors()) {
     const loved: WikiEntry[] = [];
@@ -181,7 +215,54 @@ function buildRelationIndex(): RelationIndex {
     }
   }
 
-  cachedIndex = { neighborGifts, itemRelations, recipeDetails };
+  const allSets: SetEntry[] = [...getFurnitureSets(), ...getOutfitSets()];
+  for (const setEntry of allSets) {
+    const parsed = setPiecesSchema.safeParse(setEntry);
+    const pieces: WikiEntry[] = [];
+    const seenPieces = new Set<string>();
+    if (parsed.success && parsed.data.pieces) {
+      for (const ref of parsed.data.pieces) {
+        if (seenPieces.has(ref.id)) continue;
+        seenPieces.add(ref.id);
+        const resolved = resolveRef(ref);
+        if (!resolved) continue;
+        pieces.push(resolved);
+        const rel = getOrCreateItemRelations(itemRelations, resolved.id);
+        if (!rel.partOfSets.some((s) => s.id === setEntry.id)) {
+          rel.partOfSets.push(setEntry);
+        }
+      }
+    }
+    setPieces.set(setEntry.id, pieces);
+  }
+
+  for (const shop of getShops()) {
+    const parsed = currencyRefsSchema.safeParse(shop);
+    if (!parsed.success || !parsed.data.currencies) continue;
+    for (const ref of parsed.data.currencies) {
+      const resolved = resolveRef(ref);
+      if (!resolved) continue;
+      const rel = getOrCreateItemRelations(itemRelations, resolved.id);
+      if (!rel.usedInShops.some((s) => s.id === shop.id)) {
+        rel.usedInShops.push(shop);
+      }
+    }
+  }
+
+  for (const banner of getBanners()) {
+    const parsed = currencyRefsSchema.safeParse(banner);
+    if (!parsed.success || !parsed.data.currencies) continue;
+    for (const ref of parsed.data.currencies) {
+      const resolved = resolveRef(ref);
+      if (!resolved) continue;
+      const rel = getOrCreateItemRelations(itemRelations, resolved.id);
+      if (!rel.usedInBanners.some((b) => b.id === banner.id)) {
+        rel.usedInBanners.push(banner);
+      }
+    }
+  }
+
+  cachedIndex = { neighborGifts, itemRelations, recipeDetails, setPieces };
   return cachedIndex;
 }
 
@@ -193,26 +274,19 @@ export function getNeighborGifts(neighborId: string): NeighborGifts {
 
 export function getItemRelations(itemId: string): ItemRelations {
   if (!itemId) {
-    return {
-      lovedBy: [],
-      dislikedBy: [],
-      producedByRecipes: [],
-      usedInRecipes: [],
-    };
+    return createEmptyItemRelations();
   }
   const found = buildRelationIndex().itemRelations.get(itemId);
-  return (
-    found ?? {
-      lovedBy: [],
-      dislikedBy: [],
-      producedByRecipes: [],
-      usedInRecipes: [],
-    }
-  );
+  return found ?? createEmptyItemRelations();
 }
 
 export function getRecipeDetails(recipeId: string): RecipeDetails {
   if (!recipeId) return { output: null, materials: [] };
   const found = buildRelationIndex().recipeDetails.get(recipeId);
   return found ?? { output: null, materials: [] };
+}
+
+export function getSetPieces(setId: string): WikiEntry[] {
+  if (!setId) return [];
+  return buildRelationIndex().setPieces.get(setId) ?? [];
 }

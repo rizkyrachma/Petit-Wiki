@@ -34,8 +34,8 @@ test.describe("Halaman /items dan /items/[kind]/[slug]", () => {
     // Bebas em dash.
     expect(await page.locator("body").innerText()).not.toContain("—");
 
-    // 5 tab kategori + jumlah awal 918 furnitur + pagination 40/halaman.
-    await expect(page.getByRole("tab", { name: /Furnitur/ })).toHaveAttribute(
+    // 10 tab kategori + jumlah awal 918 furnitur + pagination 40/halaman.
+    await expect(page.getByRole("tab", { name: /^Furnitur\b/ })).toHaveAttribute(
       "aria-selected",
       "true",
     );

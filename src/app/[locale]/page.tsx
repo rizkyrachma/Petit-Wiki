@@ -33,11 +33,15 @@ import {
 } from "@/lib/data";
 import {
   formatBirthday,
+  getGuidesMessages,
   getHomeMessages,
+  getMonthName,
+  getNewsMessages,
   isSupportedLocale,
   localeToDataLang,
+  type Locale,
 } from "@/lib/i18n";
-import type { Furniture, Neighbor } from "@/lib/schema";
+import type { Furniture, Guide, Neighbor, NewsEntry } from "@/lib/schema";
 import {
   BrowseHeadingIcon,
   CustomCategorySvgIcon,
@@ -49,6 +53,8 @@ import {
   HomeLatestSection,
   HomeNpcSpotlight,
   type FeaturedItemDto,
+  type LatestRowDto,
+  type LatestSlideDto,
   type SpotlightNpcDto,
 } from "./HomeInteractiveSections";
 
@@ -133,6 +139,72 @@ function selectSpotlightNpcs(
   }));
 }
 
+function formatShortIsoDate(raw: unknown, locale: Locale): string {
+  if (typeof raw !== "string" || raw.trim().length === 0) return "-";
+  const datePart = raw.split("T")[0] ?? raw;
+  const parts = datePart.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+    return datePart;
+  }
+  const [, month, day] = parts;
+  const monthName = getMonthName(month, locale);
+  return locale === "en" ? `${monthName} ${day}` : `${day} ${monthName}`;
+}
+
+function buildLatestNewsRows(
+  articles: readonly NewsEntry[],
+  locale: Locale,
+  dataLang: "ind" | "eng",
+  categoryLabels: Record<string, string>,
+): LatestRowDto[] {
+  return articles.slice(0, 5).map((item) => {
+    const catKey = (item.category ?? "news").trim().toLowerCase();
+    const localizedTitle = t(item.title, dataLang).trim();
+    const fallbackTitle = item.officialTitle?.trim() ?? "";
+    return {
+      id: item.id,
+      category:
+        categoryLabels[catKey] ??
+        catKey.charAt(0).toUpperCase() + catKey.slice(1),
+      date: formatShortIsoDate(item.date, locale),
+      title: localizedTitle || fallbackTitle || item.id,
+      href: `/${locale}/news`,
+    };
+  });
+}
+
+function buildLatestGuideRows(
+  guides: readonly Guide[],
+  locale: Locale,
+  dataLang: "ind" | "eng",
+  generalLabel: string,
+  categoryLabels: Record<string, string>,
+): LatestRowDto[] {
+  return guides.slice(0, 5).map((guide) => {
+    const raw = guide as Record<string, unknown>;
+    const rawCat =
+      raw.category && typeof raw.category === "object" && "value" in raw.category
+        ? (raw.category as { value?: unknown }).value
+        : null;
+    const catKey =
+      typeof rawCat === "string" && rawCat.trim().length > 0
+        ? rawCat.trim().toLowerCase()
+        : "general";
+    const category =
+      catKey === "general"
+        ? generalLabel
+        : (categoryLabels[catKey] ??
+          catKey.charAt(0).toUpperCase() + catKey.slice(1));
+    return {
+      id: guide.id,
+      category,
+      date: formatShortIsoDate(raw.updatedAt ?? raw.createdAt, locale),
+      title: t(guide.name, dataLang) || guide.slug,
+      href: `/${locale}/guides/${guide.slug}`,
+    };
+  });
+}
+
 function HeroPlanetIllustration({ alt }: { alt: string }) {
   return (
     <div
@@ -210,6 +282,8 @@ export default async function HomePage({
 
   const dataLang = localeToDataLang(locale);
   const messages = getHomeMessages(locale);
+  const guidesMessages = getGuidesMessages(locale);
+  const newsMessages = getNewsMessages(locale);
 
   const neighbors = getNeighbors();
   const furniture = getFurniture();
@@ -239,6 +313,36 @@ export default async function HomePage({
     dataLang,
     messages.npcSpotlight.unrecorded,
   );
+
+  const latestNewsRows = buildLatestNewsRows(
+    news,
+    locale,
+    dataLang,
+    newsMessages.categoryLabels,
+  );
+  const latestGuideRows = buildLatestGuideRows(
+    guides,
+    locale,
+    dataLang,
+    guidesMessages.generalCategory,
+    guidesMessages.categoryLabels,
+  );
+  const eventAndNoticeNews = news.filter((item) => {
+    const cat = (item.category ?? "").trim().toLowerCase();
+    return cat === "event" || cat === "notice";
+  });
+  const latestUpdateRows = buildLatestNewsRows(
+    eventAndNoticeNews.length > 0 ? eventAndNoticeNews : news,
+    locale,
+    dataLang,
+    newsMessages.categoryLabels,
+  );
+
+  const latestSlides: LatestSlideDto[] = guides.slice(0, 3).map((guide) => ({
+    id: guide.id,
+    title: t(guide.name, dataLang) || guide.slug,
+    caption: t(guide.description, dataLang).trim() || guide.slug,
+  }));
 
   const c = messages.categories.cards;
   const u = messages.categories.entryUnit;
@@ -282,6 +386,7 @@ export default async function HomePage({
       id: "furniture-sets",
       title: c.furnitureSets.title,
       subtitle: `${furnitureSets.length} ${u} · ${c.furnitureSets.detail}`,
+      href: `/${locale}/items?tab=furniture-set`,
       bgClass: "bg-block-sage",
       svgIcon: "furniture-sets",
     },
@@ -289,6 +394,7 @@ export default async function HomePage({
       id: "clothing",
       title: c.clothing.title,
       subtitle: `${clothing.length} ${u} · ${c.clothing.detail}`,
+      href: `/${locale}/items?tab=clothing`,
       bgClass: "bg-block-honey",
       cdnIconUrl: clothingIcon,
     },
@@ -296,6 +402,7 @@ export default async function HomePage({
       id: "outfit-sets",
       title: c.outfitSets.title,
       subtitle: `${outfitSets.length} ${u} · ${c.outfitSets.detail}`,
+      href: `/${locale}/items?tab=outfit-set`,
       bgClass: "bg-block-blue",
       svgIcon: "outfit-sets",
     },
@@ -311,7 +418,7 @@ export default async function HomePage({
       id: "items",
       title: c.items.title,
       subtitle: `${generalItems.length} ${u} · ${c.items.detail}`,
-      href: `/${locale}/items?tab=forage`,
+      href: `/${locale}/items?tab=item`,
       bgClass: "bg-block-blue",
       cdnIconUrl: generalItemIcon,
     },
@@ -319,6 +426,7 @@ export default async function HomePage({
       id: "starsea",
       title: c.starsea.title,
       subtitle: `${planetoids.length} ${u} · ${c.starsea.detail}`,
+      href: `/${locale}/world?tab=planetoid`,
       bgClass: "bg-block-honey",
       cdnIconUrl: planetoidIcon,
     },
@@ -326,6 +434,7 @@ export default async function HomePage({
       id: "islets",
       title: c.islets.title,
       subtitle: `${islets.length} ${u} · ${c.islets.detail}`,
+      href: `/${locale}/world?tab=islet`,
       bgClass: "bg-block-sage",
       svgIcon: "islets",
     },
@@ -333,6 +442,7 @@ export default async function HomePage({
       id: "starsea-call",
       title: c.starseaCall.title,
       subtitle: `${banners.length} ${u} · ${c.starseaCall.detail}`,
+      href: `/${locale}/world?tab=banner`,
       bgClass: "bg-block-lavender",
       svgIcon: "starsea-call",
     },
@@ -340,6 +450,7 @@ export default async function HomePage({
       id: "shops",
       title: c.shops.title,
       subtitle: `${shops.length} ${u} · ${c.shops.detail}`,
+      href: `/${locale}/world?tab=shop`,
       bgClass: "bg-block-honey",
       svgIcon: "shops",
     },
@@ -347,6 +458,7 @@ export default async function HomePage({
       id: "currencies",
       title: c.currencies.title,
       subtitle: `${currencies.length} ${u} · ${c.currencies.detail}`,
+      href: `/${locale}/items?tab=currency`,
       bgClass: "bg-block-sage",
       cdnIconUrl: currencyIcon,
     },
@@ -354,6 +466,7 @@ export default async function HomePage({
       id: "market",
       title: c.market.title,
       subtitle: `${calendar.market.length} ${u} · ${c.market.detail}`,
+      href: `/${locale}/calendar?tab=market`,
       bgClass: "bg-block-sage",
       svgIcon: "market",
     },
@@ -361,6 +474,7 @@ export default async function HomePage({
       id: "calendar",
       title: c.calendar.title,
       subtitle: `${calendar.seasons.length} ${u} · ${c.calendar.detail}`,
+      href: `/${locale}/calendar?tab=calendar`,
       bgClass: "bg-block-sage",
       svgIcon: "calendar",
     },
@@ -368,7 +482,7 @@ export default async function HomePage({
       id: "news",
       title: c.news.title,
       subtitle: `${news.length} ${u} · ${c.news.detail}`,
-      href: `/${locale}#terbaru`,
+      href: `/${locale}/news`,
       bgClass: "bg-block-sage",
       svgIcon: "news",
     },
@@ -390,7 +504,7 @@ export default async function HomePage({
       id: "guides",
       title: c.guides.title,
       subtitle: `${guides.length} ${u} · ${c.guides.detail}`,
-      href: `/${locale}#terbaru`,
+      href: `/${locale}/guides`,
       bgClass: "bg-block-sage",
       svgIcon: "guides",
     },
@@ -541,7 +655,15 @@ export default async function HomePage({
           <div className="divider-dotted-cream" aria-hidden="true" />
         </div>
 
-        <HomeLatestSection messages={messages.latest} />
+        <HomeLatestSection
+          messages={messages.latest}
+          slides={latestSlides}
+          newsRows={latestNewsRows}
+          guideRows={latestGuideRows}
+          updateRows={latestUpdateRows}
+          newsHref={`/${locale}/news`}
+          guidesHref={`/${locale}/guides`}
+        />
       </section>
 
       <WaveDivider variant="cream-to-night" />
