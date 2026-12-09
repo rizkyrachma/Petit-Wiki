@@ -5,9 +5,33 @@ export const DATA_SHARDS = {
   recipe: 1,
   critter: 4,
   crop: 1,
+  clothing: 4,
+  planetoid: 1,
+  currency: 1,
+  shop: 1,
+  guide: 2,
+  "furniture-set": 1,
+  "outfit-set": 1,
+  item: 1,
+  islet: 1,
+  banner: 1,
 } as const;
 
 export type SyncKind = keyof typeof DATA_SHARDS;
+
+export const ITEM_KINDS = [
+  "furniture",
+  "recipe",
+  "critter",
+  "forage",
+  "crop",
+] as const;
+
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+export function isItemKind(value: string): value is ItemKind {
+  return (ITEM_KINDS as readonly string[]).includes(value);
+}
 
 export const MAX_SHARD_BYTES = 450 * 1024;
 
@@ -29,10 +53,20 @@ export function compareByNumericId(
   return a.id.localeCompare(b.id);
 }
 
-export function getShardIndex(id: string, shardCount: number): number {
+export function getShardIndex(
+  id: string,
+  shardCount: number,
+  fallbackNumeric?: number,
+): number {
   if (shardCount <= 1) return 0;
   const numericId = extractNumericId(id);
-  return Number.isFinite(numericId) ? numericId % shardCount : 0;
+  if (Number.isFinite(numericId)) {
+    return numericId % shardCount;
+  }
+  if (typeof fallbackNumeric === "number" && Number.isFinite(fallbackNumeric)) {
+    return Math.abs(Math.trunc(fallbackNumeric)) % shardCount;
+  }
+  return 0;
 }
 
 export function getShardFileNames(kind: SyncKind): string[] {

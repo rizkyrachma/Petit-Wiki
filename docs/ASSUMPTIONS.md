@@ -34,7 +34,7 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
    - Setelah validasi lulus, objek teks terlokalisasi (objek non-kosong yang seluruh kuncinya termasuk 15 kode locale resmi API dan seluruh nilainya string) dipangkas agar default hanya menyimpan `ind` dan `eng` (objek non-locale tidak pernah disentuh). Locale tambahan dapat disertakan lewat `--locales=ind,eng,jpn`.
    - Serialisasi memakai format satu entri per baris (kunci objek diurutkan rekursif, urutan entri numerik) untuk memperkecil ukuran file dan menjaga diff per entri tetap bersih.
 6. **Aturan sharding `/data`**:
-   - Distribusi shard memakai `shard = numericId % N` dengan `N` tetap di `DATA_SHARDS` (`src/lib/config.ts`): `N=4` untuk `furniture` (`data/furniture.0.json`..`3.json`) dan `critter` (`data/critter.0.json`..`3.json`), serta `N=1` untuk kind lainnya (`data/<kind>.json`).
+   - Distribusi shard memakai `shard = numericId % N` (dengan cadangan `catalogNo % N` untuk kind ber-ID non-numerik seperti `guide`) dan `N` tetap di `DATA_SHARDS` (`src/lib/config.ts`): `N=4` untuk `furniture`, `critter`, dan `clothing`; `N=2` untuk `guide`; serta `N=1` untuk kind lainnya (`neighbor`, `forage`, `recipe`, `crop`, `planetoid`, `currency`, `shop`, `furniture-set`, `outfit-set`, `item`, `islet`, `banner`). Dataset `calendar` (`data/calendar.json`) dan `news` (`data/news.json`) juga disinkronkan dan dipangkas ke locale `ind,eng`.
    - Pagar pengaman ukuran shard adalah `450 KB` (`MAX_SHARD_BYTES`). Jika suatu kind bertumbuh melebihi `450 KB` per shard, naikkan `DATA_SHARDS[kind]` di `src/lib/config.ts` lalu jalankan `npm run sync-data` agar file lama di luar `N` otomatis dibersihkan.
 7. **Aturan helper data (`src/lib/data.ts`)**:
    - Modul memakai `import "server-only"` agar data JSON penuh tidak ikut ke bundel peramban.
@@ -54,5 +54,12 @@ Catatan nilai turunan yang belum tertulis eksplisit di `docs/DESIGN.md` atau `do
 ## Relasi dan Halaman NPC (Tahap 6)
 
 1. **Indeks relasi (`src/lib/relations.ts`)**: memakai `import "server-only"` dan membangun indeks dua arah sekali saat build/render di server (`getNeighborGifts`, `getItemRelations`), dengan parsing aman Zod untuk `recipe.output` dan `recipe.materials`. Referensi yatim diabaikan tanpa melempar galat.
-2. **Format URL tautan hadiah item**: seluruh `1.852` entri item lintas jenis memiliki `0` duplikat slug, sehingga tautan hadiah di `/[locale]/neighbors/[slug]` memakai format ringkas `/[locale]/items/[slug]` (halaman item akan dibangun di Tahap 7).
+2. **Format URL tautan hadiah item**: diselaraskan ke `/[locale]/items/[kind]/[slug]` sesuai spesifikasi Tahap 7 sehingga seluruh tautan hadiah di halaman NPC langsung menuju halaman detail item statis.
 3. **Nilai kosong di profil NPC**: bila peran (`extra["Role"]`), peta bintang (`galaxy`), cara membuka (`unlock`), atau `lovedGifts` kosong, antarmuka menampilkan `"Belum tercatat"` (`"Not recorded"` pada `/en`). Kelompok preferensi `ChipList` yang kosong disembunyikan sesuai `DESIGN.md` 6.7.
+
+## Katalog dan Detail Item (Tahap 7)
+
+1. **Halaman daftar `/[locale]/items`**: dibangun statis per locale (`id` dan `en`) dengan `<Suspense>` membungkus `ItemsCatalog` (`useSearchParams`). Status tab (`tab`), pencarian (`q`), sub-kategori (`cat`), Kualitas (`quality`), sortir (`sort`), dan halaman (`page`) tersimpan di URL query string. Pagination memakai `40` item per halaman agar baris `InventoryGrid` (`4/5/8` kolom) terisi merata dan DOM tetap ringan.
+2. **Halaman detail `/[locale]/items/[kind]/[slug]`**: dibangun statis saat build lewat `generateStaticParams()` untuk seluruh `5` kind (`furniture`, `recipe`, `critter`, `forage`, `crop`) x `2` locale (`3.704` rute), tanpa ISR.
+3. **Relasi dua arah (`src/lib/relations.ts`)**: menyediakan `getNeighborGifts`, `getItemRelations` (`lovedBy`, `dislikedBy`, `producedByRecipes` beserta bahan resep, `usedInRecipes`), dan `getRecipeDetails` (`output`, `materials`).
+4. **Pengecualian tampilan Kualitas di grid `/[locale]/items` (keputusan pemilik proyek)**: `QualityBadge` visual di bawah nama item disembunyikan di grid daftar `/items` (`hideQualityBadge`) sehingga hanya tint latar kotak ikon dan teks `sr-only` yang tampil di daftar; badge lengkap dengan titik tetap tampil di halaman detail `/[locale]/items/[kind]/[slug]`. Catatan risiko: perbedaan tingkat pada grid daftar hanya mengandalkan warna tint (pengecualian terhadap `DESIGN.md` 6.10 & `PRD.md` 8).

@@ -105,3 +105,58 @@ export const critterListSchema = z.array(critterSchema);
 export const cropSchema = createBasicEntitySchema("crop");
 export type Crop = z.infer<typeof cropSchema>;
 export const cropListSchema = z.array(cropSchema);
+
+export const clothingSchema = createBasicEntitySchema("clothing");
+export type Clothing = z.infer<typeof clothingSchema>;
+export const clothingListSchema = z.array(clothingSchema);
+
+export const planetoidSchema = createBasicEntitySchema("planetoid");
+export type Planetoid = z.infer<typeof planetoidSchema>;
+export const planetoidListSchema = z.array(planetoidSchema);
+
+export const currencySchema = createBasicEntitySchema("currency");
+export type Currency = z.infer<typeof currencySchema>;
+export const currencyListSchema = z.array(currencySchema);
+
+export const shopSchema = createBasicEntitySchema("shop");
+export type Shop = z.infer<typeof shopSchema>;
+export const shopListSchema = z.array(shopSchema);
+
+export const guideSchema = createBasicEntitySchema("guide");
+export type Guide = z.infer<typeof guideSchema>;
+export const guideListSchema = z.array(guideSchema);
+
+export const furnitureSetSchema = createBasicEntitySchema("furniture-set");
+export type FurnitureSet = z.infer<typeof furnitureSetSchema>;
+export const furnitureSetListSchema = z.array(furnitureSetSchema);
+
+export const outfitSetSchema = createBasicEntitySchema("outfit-set");
+export type OutfitSet = z.infer<typeof outfitSetSchema>;
+export const outfitSetListSchema = z.array(outfitSetSchema);
+
+export const generalItemSchema = createBasicEntitySchema("item");
+export type GeneralItem = z.infer<typeof generalItemSchema>;
+export const generalItemListSchema = z.array(generalItemSchema);
+
+export const isletSchema = createBasicEntitySchema("islet");
+export type Islet = z.infer<typeof isletSchema>;
+export const isletListSchema = z.array(isletSchema);
+
+export const bannerSchema = createBasicEntitySchema("banner");
+export type Banner = z.infer<typeof bannerSchema>;
+export const bannerListSchema = z.array(bannerSchema);
+
+export const calendarDatasetSchema = z.looseObject({
+  market: z.array(z.looseObject({})),
+  seasons: z.array(z.looseObject({})),
+});
+export type CalendarDataset = z.infer<typeof calendarDatasetSchema>;
+
+export const newsEntrySchema = z.looseObject({
+  id: z.string().min(1),
+  date: z.string().min(1),
+  title: localizedTextSchema,
+  summary: localizedTextSchema.optional(),
+});
+export type NewsEntry = z.infer<typeof newsEntrySchema>;
+export const newsListSchema = z.array(newsEntrySchema);

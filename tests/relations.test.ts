@@ -2,8 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { getNeighborBySlug } from "@/lib/data";
-import { getItemRelations, getNeighborGifts } from "@/lib/relations";
+import { getItemByKindAndSlug, getNeighborBySlug } from "@/lib/data";
+import {
+  getItemRelations,
+  getNeighborGifts,
+  getRecipeDetails,
+} from "@/lib/relations";
 
 describe("relations.ts (indeks relasi dua arah)", () => {
   it("memetakan hadiah disukai dan tidak disukai NPC ke entri nyata serta relasi balik item", () => {
@@ -25,13 +29,27 @@ describe("relations.ts (indeks relasi dua arah)", () => {
     );
   });
 
-  it("mengindeks resep yang menghasilkan item dan resep yang memakai bahan", () => {
-    const benchRelations = getItemRelations("furniture.1101");
-    expect(benchRelations.producedByRecipes.length).toBeGreaterThan(0);
+  it("mengindeks resep pembuat beserta bahan resepnya dan resep yang memakai suatu bahan", () => {
+    const bench = getItemByKindAndSlug("furniture", "diy-bench");
+    expect(bench).not.toBeNull();
 
-    const materialRelations = getItemRelations("forage.30104");
-    expect(materialRelations.usedInRecipes.length).toBeGreaterThan(0);
-    expect(materialRelations.usedInRecipes[0].qty).toBeGreaterThan(0);
+    const benchRelations = getItemRelations(bench!.id);
+    expect(benchRelations.producedByRecipes.length).toBeGreaterThan(0);
+    const producer = benchRelations.producedByRecipes[0];
+    expect(producer.materials.length).toBeGreaterThan(0);
+    expect(producer.materials[0].qty).toBeGreaterThan(0);
+
+    const recipeDetails = getRecipeDetails(producer.recipe.id);
+    expect(recipeDetails.output?.entry.id).toBe(bench!.id);
+    expect(recipeDetails.materials.length).toBe(producer.materials.length);
+
+    const firstMaterialId = producer.materials[0].entry.id;
+    const materialRelations = getItemRelations(firstMaterialId);
+    expect(
+      materialRelations.usedInRecipes.some(
+        (u) => u.recipe.id === producer.recipe.id,
+      ),
+    ).toBe(true);
   });
 
   it("menangani NPC tanpa hadiah dan ID tidak dikenal tanpa melempar galat", () => {
@@ -50,6 +68,10 @@ describe("relations.ts (indeks relasi dua arah)", () => {
       dislikedBy: [],
       producedByRecipes: [],
       usedInRecipes: [],
+    });
+    expect(getRecipeDetails("recipe.tidak-ada")).toEqual({
+      output: null,
+      materials: [],
     });
   });
 });

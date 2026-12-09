@@ -1,12 +1,34 @@
 import "server-only";
 import { z } from "zod";
 import {
+  getFurniture,
   getNeighbors,
   getRecipes,
   resolveRef,
   type WikiEntry,
 } from "@/lib/data";
 import { entityRefSchema, type Neighbor, type Recipe } from "@/lib/schema";
+
+export interface RecipeMaterialEntry {
+  entry: WikiEntry;
+  qty: number;
+}
+
+export interface RecipeOutputEntry {
+  entry: WikiEntry;
+  qty: number;
+}
+
+export interface RecipeDetails {
+  output: RecipeOutputEntry | null;
+  materials: RecipeMaterialEntry[];
+}
+
+export interface ProducedByRecipeEntry {
+  recipe: Recipe;
+  outputQty: number;
+  materials: RecipeMaterialEntry[];
+}
 
 export interface UsedInRecipeEntry {
   recipe: Recipe;
@@ -21,7 +43,7 @@ export interface NeighborGifts {
 export interface ItemRelations {
   lovedBy: Neighbor[];
   dislikedBy: Neighbor[];
-  producedByRecipes: Recipe[];
+  producedByRecipes: ProducedByRecipeEntry[];
   usedInRecipes: UsedInRecipeEntry[];
 }
 
@@ -32,12 +54,14 @@ const recipeMaterialSchema = z.object({
 
 const recipeRelationFieldsSchema = z.object({
   output: entityRefSchema.optional(),
+  outputQty: z.number().positive().optional(),
   materials: z.array(recipeMaterialSchema).optional(),
 });
 
 interface RelationIndex {
   neighborGifts: Map<string, NeighborGifts>;
   itemRelations: Map<string, ItemRelations>;
+  recipeDetails: Map<string, RecipeDetails>;
 }
 
 let cachedIndex: RelationIndex | null = null;
@@ -63,6 +87,7 @@ function buildRelationIndex(): RelationIndex {
 
   const neighborGifts = new Map<string, NeighborGifts>();
   const itemRelations = new Map<string, ItemRelations>();
+  const recipeDetails = new Map<string, RecipeDetails>();
 
   for (const neighbor of getNeighbors()) {
     const loved: WikiEntry[] = [];
@@ -96,36 +121,67 @@ function buildRelationIndex(): RelationIndex {
 
   for (const recipe of getRecipes()) {
     const parsed = recipeRelationFieldsSchema.safeParse(recipe);
-    if (!parsed.success) continue;
-
-    const { output, materials } = parsed.data;
-    if (output) {
-      const outputEntry = resolveRef(output);
-      if (outputEntry) {
-        getOrCreateItemRelations(
-          itemRelations,
-          outputEntry.id,
-        ).producedByRecipes.push(recipe);
-      }
+    if (!parsed.success) {
+      recipeDetails.set(recipe.id, { output: null, materials: [] });
+      continue;
     }
+
+    const { output, outputQty, materials } = parsed.data;
+    const resolvedMaterials: RecipeMaterialEntry[] = [];
 
     if (materials) {
       for (const material of materials) {
         const materialEntry = resolveRef(material.item);
         if (materialEntry) {
+          const qty = material.qty ?? 1;
+          resolvedMaterials.push({ entry: materialEntry, qty });
           getOrCreateItemRelations(
             itemRelations,
             materialEntry.id,
-          ).usedInRecipes.push({
+          ).usedInRecipes.push({ recipe, qty });
+        }
+      }
+    }
+
+    let resolvedOutput: RecipeOutputEntry | null = null;
+    if (output) {
+      const outputEntry = resolveRef(output);
+      if (outputEntry) {
+        const qty = outputQty ?? 1;
+        resolvedOutput = { entry: outputEntry, qty };
+        const rel = getOrCreateItemRelations(itemRelations, outputEntry.id);
+        if (!rel.producedByRecipes.some((p) => p.recipe.id === recipe.id)) {
+          rel.producedByRecipes.push({
             recipe,
-            qty: material.qty ?? 1,
+            outputQty: qty,
+            materials: resolvedMaterials,
           });
         }
       }
     }
+
+    recipeDetails.set(recipe.id, {
+      output: resolvedOutput,
+      materials: resolvedMaterials,
+    });
   }
 
-  cachedIndex = { neighborGifts, itemRelations };
+  for (const furn of getFurniture()) {
+    if (!furn.recipe) continue;
+    const resolved = resolveRef(furn.recipe);
+    if (!resolved || resolved.kind !== "recipe") continue;
+    const rel = getOrCreateItemRelations(itemRelations, furn.id);
+    if (!rel.producedByRecipes.some((p) => p.recipe.id === resolved.id)) {
+      const details = recipeDetails.get(resolved.id);
+      rel.producedByRecipes.push({
+        recipe: resolved,
+        outputQty: details?.output?.qty ?? 1,
+        materials: details?.materials ?? [],
+      });
+    }
+  }
+
+  cachedIndex = { neighborGifts, itemRelations, recipeDetails };
   return cachedIndex;
 }
 
@@ -153,4 +209,10 @@ export function getItemRelations(itemId: string): ItemRelations {
       usedInRecipes: [],
     }
   );
+}
+
+export function getRecipeDetails(recipeId: string): RecipeDetails {
+  if (!recipeId) return { output: null, materials: [] };
+  const found = buildRelationIndex().recipeDetails.get(recipeId);
+  return found ?? { output: null, materials: [] };
 }

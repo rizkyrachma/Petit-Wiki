@@ -83,7 +83,7 @@ function renderGiftSlot(
       iconUrl={getIconUrl(entry)}
       qualityKey={quality?.key}
       qualityLabel={quality?.label}
-      href={`/${locale}/items/${entry.slug}`}
+      href={`/${locale}/items/${entry.kind}/${entry.slug}`}
     />
   );
 }

@@ -104,7 +104,7 @@ export function LocaleTopBar({ locale }: LocaleTopBarProps) {
   const navItems: NavItem[] = [
     { id: "home", label: messages.nav.home, href: `/${locale}` },
     { id: "neighbors", label: messages.nav.neighbors, href: `/${locale}/neighbors` },
-    { id: "items", label: messages.nav.items, href: `/${locale}#item-pilihan` },
+    { id: "items", label: messages.nav.items, href: `/${locale}/items` },
     { id: "guides", label: messages.nav.guides, href: `/${locale}#terbaru` },
     { id: "search", label: messages.nav.search, href: `/${locale}#pencarian` },
   ];

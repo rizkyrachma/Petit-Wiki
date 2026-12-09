@@ -1,19 +1,33 @@
 import { notFound } from "next/navigation";
 import {
   GameCard,
+  ItemIcon,
   PillButton,
   WaveDivider,
 } from "@/components/game";
 import {
+  getBanners,
+  getCalendar,
+  getClothing,
   getCritters,
   getCrops,
+  getCurrencies,
+  getExtraText,
   getFactValue,
   getForage,
   getFurniture,
+  getFurnitureSets,
+  getGeneralItems,
+  getGuides,
   getIconUrl,
+  getIslets,
   getNeighbors,
+  getNews,
+  getOutfitSets,
+  getPlanetoids,
   getQuality,
   getRecipes,
+  getShops,
   t,
   type QualityKey,
 } from "@/lib/data";
@@ -24,6 +38,11 @@ import {
   localeToDataLang,
 } from "@/lib/i18n";
 import type { Furniture, Neighbor } from "@/lib/schema";
+import {
+  BrowseHeadingIcon,
+  CustomCategorySvgIcon,
+  type CustomCategoryIconKind,
+} from "./BrowseCategoryIcons";
 import {
   HomeFeaturedItems,
   HomeHeroSearch,
@@ -40,20 +59,6 @@ const FEATURED_QUALITY_ORDER: readonly Exclude<QualityKey, "unknown">[] = [
   "stellar",
   "miracle",
 ];
-
-function findExtraValue(
-  entry: { extra: readonly { label: Record<string, string>; value: Record<string, string> }[] },
-  englishLabel: string,
-  dataLang: "ind" | "eng",
-): string | null {
-  const target = englishLabel.toLowerCase();
-  const found = entry.extra.find(
-    (item) => item.label.eng?.trim().toLowerCase() === target,
-  );
-  if (!found) return null;
-  const text = t(found.value, dataLang).trim();
-  return text.length > 0 ? text : null;
-}
 
 function selectFeaturedFurniture(
   furnitureList: readonly Furniture[],
@@ -84,7 +89,7 @@ function selectFeaturedFurniture(
 
   return chosen.slice(0, 6).map((item) => {
     const quality = getQuality(item, dataLang);
-    const typeLabel = findExtraValue(item, "Type", dataLang);
+    const typeLabel = getExtraText(item, "Type", dataLang);
     return {
       id: item.id,
       name: t(item.name, dataLang) || item.slug,
@@ -104,7 +109,7 @@ function selectSpotlightNpcs(
   unrecordedLabel: string,
 ): SpotlightNpcDto[] {
   const withRole = neighbors.filter((npc) =>
-    Boolean(findExtraValue(npc, "Role", dataLang)),
+    Boolean(getExtraText(npc, "Role", dataLang)),
   );
   const picked: Neighbor[] = [];
   const pickedIds = new Set<string>();
@@ -119,12 +124,12 @@ function selectSpotlightNpcs(
   return picked.map((npc) => ({
     id: npc.id,
     name: t(npc.name, dataLang) || npc.slug,
-    role: findExtraValue(npc, "Role", dataLang) ?? unrecordedLabel,
+    role: getExtraText(npc, "Role", dataLang) ?? unrecordedLabel,
     description: t(npc.description, dataLang) || unrecordedLabel,
     birthday: formatBirthday(getFactValue(npc.birthday), locale),
     iconUrl: getIconUrl(npc),
-    alsoLikes: findExtraValue(npc, "Also likes", dataLang),
-    favoriteHomeStyle: findExtraValue(npc, "Favorite home style", dataLang),
+    alsoLikes: getExtraText(npc, "Also likes", dataLang),
+    favoriteHomeStyle: getExtraText(npc, "Favorite home style", dataLang),
   }));
 }
 
@@ -183,74 +188,14 @@ function HeroPlanetIllustration({ alt }: { alt: string }) {
   );
 }
 
-function CategoryGlyph({
-  kind,
-}: {
-  kind: "neighbors" | "furniture" | "recipes" | "critters" | "crops" | "forage";
-}) {
-  switch (kind) {
-    case "neighbors":
-      return (
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-block-teal text-star-white">
-          <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
-            <circle cx="12" cy="9" r="4" fill="currentColor" />
-            <path d="M5 19c1.5-3.5 4-5 7-5s5.5 1.5 7 5" fill="currentColor" />
-          </svg>
-        </span>
-      );
-    case "furniture":
-      return (
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-block-honey text-ink-primary">
-          <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
-            <rect x="6" y="6" width="12" height="7" rx="2.5" fill="currentColor" />
-            <rect x="4" y="12" width="16" height="4" rx="2" fill="currentColor" />
-            <rect x="6" y="16" width="2.5" height="4" rx="1" fill="currentColor" />
-            <rect x="15.5" y="16" width="2.5" height="4" rx="1" fill="currentColor" />
-          </svg>
-        </span>
-      );
-    case "recipes":
-      return (
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-block-sage text-ink-primary">
-          <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
-            <rect x="5" y="11" width="14" height="7" rx="3" fill="currentColor" />
-            <rect x="7" y="8" width="10" height="2.5" rx="1.25" fill="currentColor" />
-            <circle cx="12" cy="6" r="1.5" fill="currentColor" />
-          </svg>
-        </span>
-      );
-    case "critters":
-      return (
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-block-lavender text-ink-primary">
-          <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
-            <ellipse cx="12" cy="13" rx="6" ry="5" fill="currentColor" />
-            <circle cx="9.5" cy="7" r="2" fill="currentColor" />
-            <circle cx="14.5" cy="7" r="2" fill="currentColor" />
-          </svg>
-        </span>
-      );
-    case "crops":
-      return (
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-block-blue text-ink-primary">
-          <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
-            <path d="M12 19V9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            <ellipse cx="8.5" cy="10" rx="3.5" ry="2.2" transform="rotate(-24 8.5 10)" fill="currentColor" />
-            <ellipse cx="15.5" cy="10" rx="3.5" ry="2.2" transform="rotate(24 15.5 10)" fill="currentColor" />
-          </svg>
-        </span>
-      );
-    case "forage":
-      return (
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-cream-chip text-ink-primary">
-          <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
-            <path
-              d="M12 4 L14.5 9.5 L20 10.5 L16 14.5 L17 20 L12 17.2 L7 20 L8 14.5 L4 10.5 L9.5 9.5 Z"
-              fill="currentColor"
-            />
-          </svg>
-        </span>
-      );
-  }
+interface BrowseCardSpec {
+  id: string;
+  title: string;
+  subtitle: string;
+  href?: string;
+  bgClass: string;
+  cdnIconUrl?: string | null;
+  svgIcon?: CustomCategoryIconKind;
 }
 
 export default async function HomePage({
@@ -272,6 +217,20 @@ export default async function HomePage({
   const critters = getCritters();
   const crops = getCrops();
   const forage = getForage();
+  const clothing = getClothing();
+  const planetoids = getPlanetoids();
+  const currencies = getCurrencies();
+  const shops = getShops();
+  const guides = getGuides();
+  const furnitureSets = getFurnitureSets();
+  const outfitSets = getOutfitSets();
+  const generalItems = getGeneralItems();
+  const islets = getIslets();
+  const banners = getBanners();
+  const calendar = getCalendar();
+  const news = getNews();
+
+  const omniGalleryCount = critters.length + crops.length + forage.length;
 
   const featuredItems = selectFeaturedFurniture(furniture, dataLang);
   const spotlightNpcs = selectSpotlightNpcs(
@@ -281,42 +240,173 @@ export default async function HomePage({
     messages.npcSpotlight.unrecorded,
   );
 
-  const categories = [
+  const c = messages.categories.cards;
+  const u = messages.categories.entryUnit;
+  const soon = messages.categories.comingSoon;
+
+  const neighborIcon = getIconUrl(neighbors[0]);
+  const critterIcon = getIconUrl(critters[0]);
+  const furnitureIcon = getIconUrl(furniture[0]);
+  const clothingIcon = getIconUrl(clothing[0]);
+  const recipeIcon = getIconUrl(recipes[0]);
+  const generalItemIcon = getIconUrl(generalItems[0]);
+  const planetoidIcon = getIconUrl(planetoids[0]);
+  const currencyIcon = getIconUrl(currencies[0]);
+
+  const browseCards: BrowseCardSpec[] = [
     {
-      kind: "neighbors" as const,
-      label: messages.categories.items.neighbors,
-      count: neighbors.length,
+      id: "neighbors",
+      title: c.neighbors.title,
+      subtitle: `${neighbors.length} ${u} · ${c.neighbors.detail}`,
       href: `/${locale}/neighbors`,
+      bgClass: "bg-block-sage",
+      cdnIconUrl: neighborIcon,
     },
     {
-      kind: "furniture" as const,
-      label: messages.categories.items.furniture,
-      count: furniture.length,
-      href: `/${locale}#item-pilihan`,
+      id: "omni-gallery",
+      title: c.omniGallery.title,
+      subtitle: `${omniGalleryCount} ${u} · ${c.omniGallery.detail}`,
+      href: `/${locale}/items?tab=critter`,
+      bgClass: "bg-block-sage",
+      cdnIconUrl: critterIcon,
     },
     {
-      kind: "recipes" as const,
-      label: messages.categories.items.recipes,
-      count: recipes.length,
+      id: "furniture",
+      title: c.furniture.title,
+      subtitle: `${furniture.length} ${u} · ${c.furniture.detail}`,
+      href: `/${locale}/items`,
+      bgClass: "bg-block-honey",
+      cdnIconUrl: furnitureIcon,
+    },
+    {
+      id: "furniture-sets",
+      title: c.furnitureSets.title,
+      subtitle: `${furnitureSets.length} ${u} · ${c.furnitureSets.detail}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "furniture-sets",
+    },
+    {
+      id: "clothing",
+      title: c.clothing.title,
+      subtitle: `${clothing.length} ${u} · ${c.clothing.detail}`,
+      bgClass: "bg-block-honey",
+      cdnIconUrl: clothingIcon,
+    },
+    {
+      id: "outfit-sets",
+      title: c.outfitSets.title,
+      subtitle: `${outfitSets.length} ${u} · ${c.outfitSets.detail}`,
+      bgClass: "bg-block-blue",
+      svgIcon: "outfit-sets",
+    },
+    {
+      id: "recipes",
+      title: c.recipes.title,
+      subtitle: `${recipes.length} ${u} · ${c.recipes.detail}`,
+      href: `/${locale}/items?tab=recipe`,
+      bgClass: "bg-block-honey",
+      cdnIconUrl: recipeIcon,
+    },
+    {
+      id: "items",
+      title: c.items.title,
+      subtitle: `${generalItems.length} ${u} · ${c.items.detail}`,
+      href: `/${locale}/items?tab=forage`,
+      bgClass: "bg-block-blue",
+      cdnIconUrl: generalItemIcon,
+    },
+    {
+      id: "starsea",
+      title: c.starsea.title,
+      subtitle: `${planetoids.length} ${u} · ${c.starsea.detail}`,
+      bgClass: "bg-block-honey",
+      cdnIconUrl: planetoidIcon,
+    },
+    {
+      id: "islets",
+      title: c.islets.title,
+      subtitle: `${islets.length} ${u} · ${c.islets.detail}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "islets",
+    },
+    {
+      id: "starsea-call",
+      title: c.starseaCall.title,
+      subtitle: `${banners.length} ${u} · ${c.starseaCall.detail}`,
+      bgClass: "bg-block-lavender",
+      svgIcon: "starsea-call",
+    },
+    {
+      id: "shops",
+      title: c.shops.title,
+      subtitle: `${shops.length} ${u} · ${c.shops.detail}`,
+      bgClass: "bg-block-honey",
+      svgIcon: "shops",
+    },
+    {
+      id: "currencies",
+      title: c.currencies.title,
+      subtitle: `${currencies.length} ${u} · ${c.currencies.detail}`,
+      bgClass: "bg-block-sage",
+      cdnIconUrl: currencyIcon,
+    },
+    {
+      id: "market",
+      title: c.market.title,
+      subtitle: `${calendar.market.length} ${u} · ${c.market.detail}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "market",
+    },
+    {
+      id: "calendar",
+      title: c.calendar.title,
+      subtitle: `${calendar.seasons.length} ${u} · ${c.calendar.detail}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "calendar",
+    },
+    {
+      id: "news",
+      title: c.news.title,
+      subtitle: `${news.length} ${u} · ${c.news.detail}`,
       href: `/${locale}#terbaru`,
+      bgClass: "bg-block-sage",
+      svgIcon: "news",
     },
     {
-      kind: "critters" as const,
-      label: messages.categories.items.critters,
-      count: critters.length,
-      href: `/${locale}#terbaru`,
+      id: "systems",
+      title: c.systems.title,
+      subtitle: `${c.systems.detail} · ${soon}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "systems",
     },
     {
-      kind: "crops" as const,
-      label: messages.categories.items.crops,
-      count: crops.length,
-      href: `/${locale}#terbaru`,
+      id: "data",
+      title: c.data.title,
+      subtitle: `${c.data.detail} · ${soon}`,
+      bgClass: "bg-block-honey",
+      svgIcon: "data",
     },
     {
-      kind: "forage" as const,
-      label: messages.categories.items.forage,
-      count: forage.length,
+      id: "guides",
+      title: c.guides.title,
+      subtitle: `${guides.length} ${u} · ${c.guides.detail}`,
       href: `/${locale}#terbaru`,
+      bgClass: "bg-block-sage",
+      svgIcon: "guides",
+    },
+    {
+      id: "tools",
+      title: c.tools.title,
+      subtitle: `${c.tools.detail} · ${soon}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "tools",
+    },
+    {
+      id: "changelog",
+      title: c.changelog.title,
+      subtitle: `${c.changelog.detail} · ${soon}`,
+      bgClass: "bg-block-sage",
+      svgIcon: "changelog",
     },
   ];
 
@@ -347,7 +437,7 @@ export default async function HomePage({
               </PillButton>
               <PillButton
                 variant="dark"
-                href={`/${locale}#item-pilihan`}
+                href={`/${locale}/items`}
                 className="w-full sm:w-auto"
               >
                 {messages.hero.secondaryItems}
@@ -368,29 +458,49 @@ export default async function HomePage({
         className="scroll-mt-24 mx-auto max-w-[1180px] space-y-6 px-4 py-10 sm:px-6 lg:px-10 lg:py-14"
       >
         <div className="space-y-2">
-          <h2 className="text-2xl font-black italic text-ink-primary sm:text-3xl">
-            {messages.categories.heading}
-          </h2>
+          <div className="flex items-center gap-3">
+            <BrowseHeadingIcon />
+            <h2 className="text-2xl font-black italic text-ink-primary sm:text-3xl">
+              {messages.categories.heading}
+            </h2>
+          </div>
           <p className="text-sm font-bold text-ink-secondary">
             {messages.categories.subheading}
           </p>
           <div className="divider-dotted-cream" aria-hidden="true" />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {categories.map((cat) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {browseCards.map((card) => (
             <GameCard
-              key={cat.kind}
-              href={cat.href}
-              className="flex flex-col items-center gap-3 p-4 text-center"
+              key={card.id}
+              href={card.href}
+              className={`flex items-center gap-3.5 p-4 ${
+                card.href ? "" : "opacity-90"
+              }`}
             >
-              <CategoryGlyph kind={cat.kind} />
-              <div className="min-w-0 space-y-0.5">
+              {card.cdnIconUrl ? (
+                <ItemIcon
+                  src={card.cdnIconUrl}
+                  name={card.title}
+                  size="sm"
+                  bgClass={card.bgClass}
+                  decorative
+                />
+              ) : (
+                <span
+                  className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-slot ${card.bgClass}`}
+                >
+                  {card.svgIcon && <CustomCategorySvgIcon kind={card.svgIcon} />}
+                </span>
+              )}
+
+              <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="truncate text-base font-black italic text-ink-primary">
-                  {cat.label}
+                  {card.title}
                 </p>
-                <p className="text-xs font-bold text-ink-secondary tabular-nums">
-                  {cat.count} {messages.categories.entryUnit}
+                <p className="line-clamp-2 text-xs font-bold leading-snug text-ink-secondary">
+                  {card.subtitle}
                 </p>
               </div>
             </GameCard>

@@ -13,7 +13,13 @@
     "planetoid",
     "currency",
     "shop",
-    "guide"
+    "banner",
+    "furniture-set",
+    "outfit-set",
+    "item",
+    "islet",
+    "guide",
+    "page"
   ],
   "locales": [
     "eng",
@@ -39,5 +45,6 @@
   ],
   "news": "/v1/news",
   "officialPosts": "/v1/official-posts",
+  "communitySections": "/v1/community-sections",
   "export": "/v1/export"
 }

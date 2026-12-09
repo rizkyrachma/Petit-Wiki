@@ -10,6 +10,7 @@ export interface ItemSlotProps {
   qualityKey?: QualityKey;
   qualityLabel?: string;
   compactQuality?: boolean;
+  hideQualityBadge?: boolean;
   size?: IconSize;
   selected?: boolean;
   forceIconState?: "loading" | "error";
@@ -25,6 +26,7 @@ export function ItemSlot({
   qualityKey,
   qualityLabel,
   compactQuality = false,
+  hideQualityBadge = false,
   size = "md",
   selected = false,
   forceIconState,
@@ -57,12 +59,18 @@ export function ItemSlot({
         {name}
       </span>
 
-      {qualityKey && (
+      {qualityKey && !hideQualityBadge && (
         <QualityBadge
           qualityKey={qualityKey}
           label={qualityLabel}
           compact={compactQuality}
         />
+      )}
+
+      {qualityKey && hideQualityBadge && (
+        <span className="sr-only">
+          Kualitas: {qualityLabel ?? meta?.defaultLabel ?? ""}
+        </span>
       )}
     </>
   );

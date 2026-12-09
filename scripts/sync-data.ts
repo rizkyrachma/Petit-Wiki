@@ -10,12 +10,24 @@ import {
   type SyncKind,
 } from "../src/lib/config.ts";
 import {
+  bannerSchema,
+  calendarDatasetSchema,
+  clothingSchema,
   critterSchema,
   cropSchema,
+  currencySchema,
   forageSchema,
   furnitureSchema,
+  furnitureSetSchema,
+  generalItemSchema,
+  guideSchema,
+  isletSchema,
   neighborSchema,
+  newsListSchema,
+  outfitSetSchema,
+  planetoidSchema,
   recipeSchema,
+  shopSchema,
 } from "../src/lib/schema.ts";
 
 const API_BASE = "https://api.miracleparade.com/v1";
@@ -52,6 +64,22 @@ const KIND_SCHEMAS: Record<SyncKind, z.ZodType<SyncedEntry>> = {
   recipe: recipeSchema,
   critter: critterSchema,
   crop: cropSchema,
+  clothing: clothingSchema,
+  planetoid: planetoidSchema,
+  currency: currencySchema,
+  shop: shopSchema,
+  guide: guideSchema,
+  "furniture-set": furnitureSetSchema,
+  "outfit-set": outfitSetSchema,
+  item: generalItemSchema,
+  islet: isletSchema,
+  banner: bannerSchema,
+};
+
+type DatasetKind = "calendar" | "news";
+const DATASET_ENDPOINTS: Record<DatasetKind, string> = {
+  calendar: "/datasets/calendar",
+  news: "/news",
 };
 
 type SyncedEntry = { id: string; catalogNo: number };
@@ -189,7 +217,7 @@ function prepareShards(
   const buckets: SyncedEntry[][] = Array.from({ length: shardCount }, () => []);
 
   for (const entry of entries) {
-    const shardIndex = getShardIndex(entry.id, shardCount);
+    const shardIndex = getShardIndex(entry.id, shardCount, entry.catalogNo);
     buckets[shardIndex].push(entry);
   }
 
@@ -222,10 +250,12 @@ function removeStaleKindFiles(dataDir: string, kind: SyncKind): void {
 function parseCliArgs(argv: string[]): {
   dryRun: boolean;
   kinds: SyncKind[];
+  datasets: DatasetKind[];
   locales: Set<string>;
 } {
   let dryRun = false;
   const requestedKinds: SyncKind[] = [];
+  const requestedDatasets: DatasetKind[] = [];
   let locales = new Set<string>(DEFAULT_LOCALES);
 
   for (const arg of argv) {
@@ -241,6 +271,16 @@ function parseCliArgs(argv: string[]): {
         );
       }
       requestedKinds.push(value as SyncKind);
+      continue;
+    }
+    if (arg.startsWith("--dataset=")) {
+      const value = arg.slice("--dataset=".length);
+      if (!(value in DATASET_ENDPOINTS)) {
+        throw new Error(
+          `Dataset tidak dikenal: "${value}". Pilihan: ${Object.keys(DATASET_ENDPOINTS).join(", ")}`,
+        );
+      }
+      requestedDatasets.push(value as DatasetKind);
       continue;
     }
     if (arg.startsWith("--locales=")) {
@@ -265,12 +305,16 @@ function parseCliArgs(argv: string[]): {
     throw new Error(`Argumen tidak dikenal: "${arg}"`);
   }
 
-  const kinds =
-    requestedKinds.length > 0
-      ? requestedKinds
-      : (Object.keys(KIND_SCHEMAS) as SyncKind[]);
+  const hasExplicitFilter =
+    requestedKinds.length > 0 || requestedDatasets.length > 0;
+  const kinds = hasExplicitFilter
+    ? requestedKinds
+    : (Object.keys(KIND_SCHEMAS) as SyncKind[]);
+  const datasets = hasExplicitFilter
+    ? requestedDatasets
+    : (Object.keys(DATASET_ENDPOINTS) as DatasetKind[]);
 
-  return { dryRun, kinds, locales };
+  return { dryRun, kinds, datasets, locales };
 }
 
 function validateEntries(
@@ -311,9 +355,16 @@ function validateEntries(
 }
 
 async function main(): Promise<void> {
-  const { dryRun, kinds, locales } = parseCliArgs(process.argv.slice(2));
+  const { dryRun, kinds, datasets, locales } = parseCliArgs(process.argv.slice(2));
   const allFailures: ValidationFailure[] = [];
   const preparedByKind = new Map<SyncKind, PreparedShard[]>();
+  const preparedDatasets: {
+    name: DatasetKind;
+    fileName: string;
+    content: string;
+    bytes: number;
+    summary: string;
+  }[] = [];
 
   for (let i = 0; i < kinds.length; i++) {
     const kind = kinds[i];
@@ -333,6 +384,66 @@ async function main(): Promise<void> {
     }
   }
 
+  for (const dataset of datasets) {
+    await sleep(REQUEST_DELAY_MS);
+    const raw = await fetchJsonWithRetry(`${API_BASE}${DATASET_ENDPOINTS[dataset]}`);
+    if (dataset === "calendar") {
+      const parsed = calendarDatasetSchema.safeParse(raw);
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          allFailures.push({
+            kind: "neighbor",
+            id: "dataset:calendar",
+            path: issue.path.map(String).join(".") || "(root)",
+            message: issue.message,
+          });
+        }
+        continue;
+      }
+      const pruned = pruneLocalesAndSortKeys(parsed.data, locales);
+      const content = `${JSON.stringify(pruned)}\n`;
+      const bytes = Buffer.byteLength(content, "utf8");
+      console.log(
+        `[dataset:calendar] market=${parsed.data.market.length}, seasons=${parsed.data.seasons.length}, size=${(bytes / 1024).toFixed(2)} KB`,
+      );
+      preparedDatasets.push({
+        name: dataset,
+        fileName: "calendar.json",
+        content,
+        bytes,
+        summary: `market=${parsed.data.market.length}, seasons=${parsed.data.seasons.length}`,
+      });
+    } else {
+      const parsed = newsListSchema.safeParse(raw);
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          allFailures.push({
+            kind: "neighbor",
+            id: "dataset:news",
+            path: issue.path.map(String).join(".") || "(root)",
+            message: issue.message,
+          });
+        }
+        continue;
+      }
+      const sortedNews = [...parsed.data].sort((a, b) =>
+        b.date.localeCompare(a.date) || a.id.localeCompare(b.id),
+      );
+      const content = serializeStable(sortedNews, locales);
+      const bytes = Buffer.byteLength(content, "utf8");
+      console.log(
+        `[dataset:news] diambil=${sortedNews.length}, size=${(bytes / 1024).toFixed(2)} KB`,
+      );
+      preparedDatasets.push({
+        name: dataset,
+        fileName: "news.json",
+        content,
+        bytes,
+        summary: `${sortedNews.length} berita`,
+      });
+    }
+  }
+
   if (allFailures.length > 0) {
     console.error(`\nValidasi gagal (${allFailures.length} galat). Tidak ada file yang ditulis:`);
     for (const f of allFailures) {
@@ -341,23 +452,36 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const oversized: PreparedShard[] = [];
+  const oversized: { fileName: string; bytes: number; hint: string }[] = [];
   for (const shards of preparedByKind.values()) {
     for (const shard of shards) {
       if (shard.bytes > MAX_SHARD_BYTES) {
-        oversized.push(shard);
+        oversized.push({
+          fileName: shard.fileName,
+          bytes: shard.bytes,
+          hint: `naikkan DATA_SHARDS["${shard.kind}"] di src/lib/config.ts`,
+        });
       }
+    }
+  }
+  for (const ds of preparedDatasets) {
+    if (ds.bytes > MAX_SHARD_BYTES) {
+      oversized.push({
+        fileName: ds.fileName,
+        bytes: ds.bytes,
+        hint: `pecah dataset ${ds.name}`,
+      });
     }
   }
 
   if (oversized.length > 0) {
     console.error(
-      `\nUkuran shard melebihi batas ${(MAX_SHARD_BYTES / 1024).toFixed(0)} KB. Tidak ada file yang ditulis:`,
+      `\nUkuran file melebihi batas ${(MAX_SHARD_BYTES / 1024).toFixed(0)} KB. Tidak ada file yang ditulis:`,
     );
-    for (const shard of oversized) {
-      const kb = (shard.bytes / 1024).toFixed(2);
+    for (const item of oversized) {
+      const kb = (item.bytes / 1024).toFixed(2);
       console.error(
-        `- data/${shard.fileName} (${kb} KB > 450 KB). Saran: naikkan DATA_SHARDS.${shard.kind} di src/lib/config.ts.`,
+        `- data/${item.fileName} (${kb} KB > 450 KB). Saran: ${item.hint}.`,
       );
     }
     process.exit(1);
@@ -365,7 +489,7 @@ async function main(): Promise<void> {
 
   if (dryRun) {
     console.log(
-      `\nMode --dry-run selesai (locales=${[...locales].join(",")}): semua entri valid dan semua shard <= 450 KB, tidak ada file yang ditulis.`,
+      `\nMode --dry-run selesai (locales=${[...locales].join(",")}): semua entri valid dan semua file <= 450 KB, tidak ada file yang ditulis.`,
     );
     return;
   }
@@ -383,6 +507,15 @@ async function main(): Promise<void> {
       );
     }
     removeStaleKindFiles(dataDir, kind);
+  }
+
+  for (const ds of preparedDatasets) {
+    const outPath = path.join(dataDir, ds.fileName);
+    fs.writeFileSync(outPath, ds.content, "utf8");
+    const kb = (ds.bytes / 1024).toFixed(2);
+    console.log(
+      `Menulis ${outPath} (${ds.summary}, ${kb} KB, locales=${[...locales].join(",")})`,
+    );
   }
 }
 

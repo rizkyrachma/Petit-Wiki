@@ -3,14 +3,26 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { getShardFileNames, type SyncKind } from "@/lib/config";
 import {
+  bannerListSchema,
+  calendarDatasetSchema,
+  clothingListSchema,
   critterListSchema,
   cropListSchema,
+  currencyListSchema,
   forageListSchema,
   furnitureListSchema,
   furnitureSchema,
+  furnitureSetListSchema,
+  generalItemListSchema,
+  guideListSchema,
+  isletListSchema,
   neighborListSchema,
   neighborSchema,
+  newsListSchema,
+  outfitSetListSchema,
+  planetoidListSchema,
   recipeListSchema,
+  shopListSchema,
 } from "@/lib/schema";
 
 const dataDir = path.join(process.cwd(), "data");
@@ -32,8 +44,24 @@ const rawForage = readMergedKind("forage");
 const rawRecipes = readMergedKind("recipe");
 const rawCritters = readMergedKind("critter");
 const rawCrops = readMergedKind("crop");
+const rawClothing = readMergedKind("clothing");
+const rawPlanetoids = readMergedKind("planetoid");
+const rawCurrencies = readMergedKind("currency");
+const rawShops = readMergedKind("shop");
+const rawGuides = readMergedKind("guide");
+const rawFurnitureSets = readMergedKind("furniture-set");
+const rawOutfitSets = readMergedKind("outfit-set");
+const rawGeneralItems = readMergedKind("item");
+const rawIslets = readMergedKind("islet");
+const rawBanners = readMergedKind("banner");
+const rawCalendar: unknown = JSON.parse(
+  fs.readFileSync(path.join(dataDir, "calendar.json"), "utf8"),
+);
+const rawNews: unknown = JSON.parse(
+  fs.readFileSync(path.join(dataDir, "news.json"), "utf8"),
+);
 
-describe("skema Zod seluruh 6 kind tersinkron (gabungan semua shard)", () => {
+describe("skema Zod seluruh 16 kind dan 2 dataset tersinkron (gabungan semua shard)", () => {
   it("meloloskan seluruh data nyata hasil gabungan semua shard", () => {
     expect(neighborListSchema.parse(rawNeighbors).length).toBeGreaterThanOrEqual(17);
     expect(furnitureListSchema.parse(rawFurniture).length).toBeGreaterThanOrEqual(900);
@@ -41,6 +69,18 @@ describe("skema Zod seluruh 6 kind tersinkron (gabungan semua shard)", () => {
     expect(recipeListSchema.parse(rawRecipes).length).toBeGreaterThan(0);
     expect(critterListSchema.parse(rawCritters).length).toBeGreaterThan(0);
     expect(cropListSchema.parse(rawCrops).length).toBeGreaterThan(0);
+    expect(clothingListSchema.parse(rawClothing).length).toBeGreaterThan(0);
+    expect(planetoidListSchema.parse(rawPlanetoids).length).toBeGreaterThan(0);
+    expect(currencyListSchema.parse(rawCurrencies).length).toBeGreaterThan(0);
+    expect(shopListSchema.parse(rawShops).length).toBeGreaterThan(0);
+    expect(guideListSchema.parse(rawGuides).length).toBeGreaterThan(0);
+    expect(furnitureSetListSchema.parse(rawFurnitureSets).length).toBeGreaterThan(0);
+    expect(outfitSetListSchema.parse(rawOutfitSets).length).toBeGreaterThan(0);
+    expect(generalItemListSchema.parse(rawGeneralItems).length).toBeGreaterThan(0);
+    expect(isletListSchema.parse(rawIslets).length).toBeGreaterThan(0);
+    expect(bannerListSchema.parse(rawBanners).length).toBeGreaterThan(0);
+    expect(calendarDatasetSchema.parse(rawCalendar).market.length).toBeGreaterThan(0);
+    expect(newsListSchema.parse(rawNews).length).toBeGreaterThan(0);
   });
 
   it("meloloskan entri tanpa field icon", () => {

@@ -34,13 +34,30 @@ export interface HomeMessages {
     heading: string;
     subheading: string;
     entryUnit: string;
-    items: {
-      neighbors: string;
-      furniture: string;
-      recipes: string;
-      critters: string;
-      crops: string;
-      forage: string;
+    setUnit: string;
+    comingSoon: string;
+    cards: {
+      neighbors: { title: string; detail: string };
+      omniGallery: { title: string; detail: string };
+      furniture: { title: string; detail: string };
+      furnitureSets: { title: string; detail: string };
+      clothing: { title: string; detail: string };
+      outfitSets: { title: string; detail: string };
+      recipes: { title: string; detail: string };
+      items: { title: string; detail: string };
+      starsea: { title: string; detail: string };
+      islets: { title: string; detail: string };
+      starseaCall: { title: string; detail: string };
+      shops: { title: string; detail: string };
+      currencies: { title: string; detail: string };
+      market: { title: string; detail: string };
+      calendar: { title: string; detail: string };
+      news: { title: string; detail: string };
+      systems: { title: string; detail: string };
+      data: { title: string; detail: string };
+      guides: { title: string; detail: string };
+      tools: { title: string; detail: string };
+      changelog: { title: string; detail: string };
     };
   };
   featuredItems: {
@@ -167,16 +184,33 @@ const MESSAGES: Record<Locale, HomeMessages> = {
       planetAlt: "Ilustrasi planet bercincin dan bintang buatan sendiri",
     },
     categories: {
-      heading: "Jelajahi Kategori",
-      subheading: "[Pilih kategori data yang ingin ditelusuri.]",
-      entryUnit: "entri",
-      items: {
-        neighbors: "Tetangga",
-        furniture: "Furnitur",
-        recipes: "Resep",
-        critters: "Makhluk",
-        crops: "Tanaman",
-        forage: "Hasil Alam",
+      heading: "Jelajahi Wiki",
+      subheading: "Pilih kategori untuk menelusuri data katalog dan panduan Petit Planet.",
+      entryUnit: "halaman",
+      setUnit: "set",
+      comingSoon: "Segera hadir",
+      cards: {
+        neighbors: { title: "Tetangga", detail: "hadiah, ulang tahun" },
+        omniGallery: { title: "Galeri Omni", detail: "ikan, serangga, tanaman" },
+        furniture: { title: "Furnitur", detail: "set, ukuran" },
+        furnitureSets: { title: "Set Furnitur", detail: "tiap bagian set" },
+        clothing: { title: "Pakaian", detail: "atasan, topi, sepatu" },
+        outfitSets: { title: "Set Pakaian", detail: "tiap bagian outfit" },
+        recipes: { title: "Resep", detail: "bahan resep" },
+        items: { title: "Item", detail: "alat, kotak hadiah, cetak biru" },
+        starsea: { title: "Starsea", detail: "bioma, kemunculan" },
+        islets: { title: "Islet", detail: "makhluk, kekhasan pulau" },
+        starseaCall: { title: "Starsea Call", detail: "pool, undian, tukar" },
+        shops: { title: "Toko", detail: "stok, harga" },
+        currencies: { title: "Mata Uang", detail: "cara dapat dan pakai" },
+        market: { title: "Pasar", detail: "harga panen, temuan toko" },
+        calendar: { title: "Kalender", detail: "ulang tahun, musim" },
+        news: { title: "Berita", detail: "pengumuman dan kabar terbaru" },
+        systems: { title: "Sistem", detail: "cara kerja tiap bagian game" },
+        data: { title: "Data", detail: "toko, pencapaian, persahabatan" },
+        guides: { title: "Panduan", detail: "pemula, tips bermain" },
+        tools: { title: "Alat", detail: "pelacak harian, pengingat" },
+        changelog: { title: "Catatan Perubahan", detail: "perubahan tiap pembaruan" },
       },
     },
     featuredItems: {
@@ -310,16 +344,33 @@ const MESSAGES: Record<Locale, HomeMessages> = {
       planetAlt: "Original ringed planet and stars illustration",
     },
     categories: {
-      heading: "Browse Categories",
-      subheading: "[Pick a catalog category to explore.]",
-      entryUnit: "entries",
-      items: {
-        neighbors: "Neighbors",
-        furniture: "Furniture",
-        recipes: "Recipes",
-        critters: "Critters",
-        crops: "Crops",
-        forage: "Forage",
+      heading: "Browse the Wiki",
+      subheading: "Pick a category to explore Petit Planet catalog data and guides.",
+      entryUnit: "pages",
+      setUnit: "sets",
+      comingSoon: "Coming soon",
+      cards: {
+        neighbors: { title: "Neighbors", detail: "gifts, birthdays" },
+        omniGallery: { title: "Omni Gallery", detail: "fish, bugs, crops" },
+        furniture: { title: "Furniture", detail: "sets, sizes" },
+        furnitureSets: { title: "Furniture sets", detail: "every piece of a set" },
+        clothing: { title: "Clothing", detail: "tops, hats, shoes" },
+        outfitSets: { title: "Outfit sets", detail: "every piece of an outfit" },
+        recipes: { title: "Recipes", detail: "materials" },
+        items: { title: "Items", detail: "tools, gift boxes, blueprints" },
+        starsea: { title: "Starsea", detail: "biomes, spawns" },
+        islets: { title: "Islets", detail: "creatures, specialties" },
+        starseaCall: { title: "Starsea Call", detail: "pools, draws, exchanges" },
+        shops: { title: "Shops", detail: "stock, prices" },
+        currencies: { title: "Currencies", detail: "where to earn and spend" },
+        market: { title: "Market", detail: "crop prices, shop finds" },
+        calendar: { title: "Calendar", detail: "birthdays, seasons" },
+        news: { title: "News", detail: "announcements and updates" },
+        systems: { title: "Systems", detail: "how each part of the game works" },
+        data: { title: "Data", detail: "shops, achievements, friendship" },
+        guides: { title: "Guides", detail: "getting started, tips" },
+        tools: { title: "Tools", detail: "daily tracker, reminders" },
+        changelog: { title: "Changelog", detail: "what each patch changed" },
       },
     },
     featuredItems: {
@@ -579,6 +630,223 @@ const NEIGHBORS_MESSAGES: Record<Locale, NeighborsMessages> = {
 
 export function getNeighborsMessages(locale: Locale): NeighborsMessages {
   return NEIGHBORS_MESSAGES[locale];
+}
+
+export interface ItemsMessages {
+  metaTitle: string;
+  metaDescription: string;
+  detailMetaTitleSuffix: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  tabs: {
+    furniture: string;
+    recipe: string;
+    critter: string;
+    forage: string;
+    crop: string;
+  };
+  filters: {
+    searchLabel: string;
+    searchPlaceholder: string;
+    categoryLabel: string;
+    categoryAll: string;
+    qualityLabel: string;
+    qualityAll: string;
+    sortLabel: string;
+    reset: string;
+    resultSuffix: string;
+  };
+  sortOptions: {
+    catalog: string;
+    nameAsc: string;
+    nameDesc: string;
+    priceDesc: string;
+    priceAsc: string;
+    qualityDesc: string;
+  };
+  qualityLabels: {
+    common: string;
+    uncommon: string;
+    rare: string;
+    stellar: string;
+    miracle: string;
+    unknown: string;
+  };
+  pagination: {
+    prev: string;
+    next: string;
+    pageOf: string;
+  };
+  emptyTitle: string;
+  emptyDescription: string;
+  detail: {
+    backToItems: string;
+    statsHeading: string;
+    obtainHeading: string;
+    relationsHeading: string;
+    quality: string;
+    buyPrice: string;
+    seedPrice: string;
+    sellPrice: string;
+    category: string;
+    size: string;
+    recipeOutput: string;
+    recipeMaterials: string;
+    craftedFrom: string;
+    lovedByHeading: string;
+    dislikedByHeading: string;
+    usedInRecipesHeading: string;
+    noRelations: string;
+    coinUnit: string;
+    unrecorded: string;
+  };
+}
+
+const ITEMS_MESSAGES: Record<Locale, ItemsMessages> = {
+  id: {
+    metaTitle: "Katalog Item | Petit Wiki",
+    metaDescription:
+      "Daftar furnitur, resep, makhluk, hasil alam, dan tanaman Petit Planet lengkap dengan Kualitas, harga, dan relasi.",
+    detailMetaTitleSuffix: "Item | Petit Wiki",
+    pageTitle: "Katalog Item",
+    pageSubtitle: "Telusuri furnitur, resep, makhluk, hasil alam, dan tanaman beserta tingkat Kualitas dan harganya.",
+    tabs: {
+      furniture: "Furnitur",
+      recipe: "Resep",
+      critter: "Makhluk",
+      forage: "Hasil Alam",
+      crop: "Tanaman",
+    },
+    filters: {
+      searchLabel: "Cari nama item",
+      searchPlaceholder: "Cari nama item...",
+      categoryLabel: "Sub-kategori",
+      categoryAll: "Semua kategori",
+      qualityLabel: "Kualitas",
+      qualityAll: "Semua Kualitas",
+      sortLabel: "Urutkan",
+      reset: "Atur Ulang",
+      resultSuffix: "item",
+    },
+    sortOptions: {
+      catalog: "Urutan Katalog",
+      nameAsc: "Nama A ke Z",
+      nameDesc: "Nama Z ke A",
+      priceDesc: "Harga Tertinggi",
+      priceAsc: "Harga Terendah",
+      qualityDesc: "Kualitas Tertinggi",
+    },
+    qualityLabels: {
+      common: "Biasa",
+      uncommon: "Berkualitas",
+      rare: "Langka",
+      stellar: "Stellar",
+      miracle: "Miracle",
+      unknown: "Belum tercatat",
+    },
+    pagination: {
+      prev: "Sebelumnya",
+      next: "Berikutnya",
+      pageOf: "Halaman",
+    },
+    emptyTitle: "Tidak ada item yang cocok",
+    emptyDescription: "Coba ubah filter kategori, Kualitas, atau kata kunci pencarian.",
+    detail: {
+      backToItems: "Kembali ke Katalog Item",
+      statsHeading: "Statistik Item",
+      obtainHeading: "Cara Didapat dan Dibuat",
+      relationsHeading: "Relasi",
+      quality: "Kualitas",
+      buyPrice: "Harga Beli",
+      seedPrice: "Harga Benih",
+      sellPrice: "Harga Jual",
+      category: "Kategori",
+      size: "Ukuran",
+      recipeOutput: "Hasil Resep",
+      recipeMaterials: "Bahan Resep",
+      craftedFrom: "Dibuat dari Resep",
+      lovedByHeading: "Disukai oleh Tetangga",
+      dislikedByHeading: "Tidak Disukai oleh Tetangga",
+      usedInRecipesHeading: "Dipakai di Resep",
+      noRelations: "Belum tercatat relasi dengan tetangga atau resep.",
+      coinUnit: "Koin",
+      unrecorded: "Belum tercatat",
+    },
+  },
+  en: {
+    metaTitle: "Item Catalog | Petit Wiki",
+    metaDescription:
+      "Browse Petit Planet furniture, recipes, critters, forage, and crops with Quality tiers, prices, and relations.",
+    detailMetaTitleSuffix: "Item | Petit Wiki",
+    pageTitle: "Item Catalog",
+    pageSubtitle: "Browse furniture, recipes, critters, forage, and crops with Quality tiers and prices.",
+    tabs: {
+      furniture: "Furniture",
+      recipe: "Recipes",
+      critter: "Critters",
+      forage: "Forage",
+      crop: "Crops",
+    },
+    filters: {
+      searchLabel: "Search item name",
+      searchPlaceholder: "Search item name...",
+      categoryLabel: "Sub-category",
+      categoryAll: "All categories",
+      qualityLabel: "Quality",
+      qualityAll: "All Quality",
+      sortLabel: "Sort by",
+      reset: "Reset",
+      resultSuffix: "items",
+    },
+    sortOptions: {
+      catalog: "Catalog Order",
+      nameAsc: "Name A to Z",
+      nameDesc: "Name Z to A",
+      priceDesc: "Highest Price",
+      priceAsc: "Lowest Price",
+      qualityDesc: "Highest Quality",
+    },
+    qualityLabels: {
+      common: "Common",
+      uncommon: "Uncommon",
+      rare: "Rare",
+      stellar: "Stellar",
+      miracle: "Miracle",
+      unknown: "Not recorded",
+    },
+    pagination: {
+      prev: "Previous",
+      next: "Next",
+      pageOf: "Page",
+    },
+    emptyTitle: "No matching items",
+    emptyDescription: "Try clearing the category, Quality, or search filter.",
+    detail: {
+      backToItems: "Back to Item Catalog",
+      statsHeading: "Item Stats",
+      obtainHeading: "How to Obtain and Craft",
+      relationsHeading: "Relations",
+      quality: "Quality",
+      buyPrice: "Buy Price",
+      seedPrice: "Seed Price",
+      sellPrice: "Sell Price",
+      category: "Category",
+      size: "Size",
+      recipeOutput: "Recipe Output",
+      recipeMaterials: "Recipe Materials",
+      craftedFrom: "Crafted From Recipe",
+      lovedByHeading: "Loved by Neighbors",
+      dislikedByHeading: "Disliked by Neighbors",
+      usedInRecipesHeading: "Used in Recipes",
+      noRelations: "No neighbor or recipe relations recorded yet.",
+      coinUnit: "Coins",
+      unrecorded: "Not recorded",
+    },
+  },
+};
+
+export function getItemsMessages(locale: Locale): ItemsMessages {
+  return ITEMS_MESSAGES[locale];
 }
 
 export function getHomeMessages(locale: Locale): HomeMessages {
