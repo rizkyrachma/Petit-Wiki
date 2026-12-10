@@ -26,9 +26,9 @@ import {
 describe("pembaca data 6 kind (gabungan shard dan urutan numerik)", () => {
   it("membaca dan menggabungkan semua shard dengan jumlah entri tepat", () => {
     expect(getNeighbors()).toHaveLength(17);
-    expect(getFurniture()).toHaveLength(918);
-    expect(getForage()).toHaveLength(122);
-    expect(getRecipes()).toHaveLength(432);
+    expect(getFurniture()).toHaveLength(986);
+    expect(getForage()).toHaveLength(227);
+    expect(getRecipes()).toHaveLength(450);
     expect(getCritters()).toHaveLength(317);
     expect(getCrops()).toHaveLength(63);
   });
@@ -133,7 +133,7 @@ describe("helper getQuality()", () => {
     });
   });
 
-  it("berfungsi pada seluruh 918 data nyata furniture dengan unknown = 0", () => {
+  it("berfungsi pada seluruh 986 data nyata furniture dengan unknown = 0", () => {
     const allFurniture = getFurniture();
     const counts = {
       common: 0,
@@ -149,11 +149,11 @@ describe("helper getQuality()", () => {
 
     expect(counts.unknown).toBe(0);
     expect(counts).toEqual({
-      common: 135,
-      uncommon: 478,
-      rare: 290,
+      common: 143,
+      uncommon: 528,
+      rare: 299,
       stellar: 12,
-      miracle: 3,
+      miracle: 4,
       unknown: 0,
     });
     expect(
@@ -163,7 +163,7 @@ describe("helper getQuality()", () => {
         counts.stellar +
         counts.miracle +
         counts.unknown,
-    ).toBe(918);
+    ).toBe(986);
   });
 });
 

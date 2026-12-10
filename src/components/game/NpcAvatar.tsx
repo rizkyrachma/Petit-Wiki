@@ -7,6 +7,7 @@ import type { IconSize, IconVisualState } from "@/components/game/ItemIcon";
 export type NpcAvatarSize = IconSize | "dock" | "dock-active" | "hero";
 
 const SIZE_PX: Record<NpcAvatarSize, number> = {
+  xs: 28,
   sm: 48,
   md: 64,
   lg: 96,
@@ -16,6 +17,7 @@ const SIZE_PX: Record<NpcAvatarSize, number> = {
 };
 
 const SIZE_CLASS: Record<NpcAvatarSize, string> = {
+  xs: "h-7 w-7 text-[10px] p-0.5",
   sm: "h-12 w-12 text-sm p-1",
   md: "h-16 w-16 text-base p-1",
   lg: "h-24 w-24 text-2xl p-1",

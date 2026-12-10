@@ -34,13 +34,13 @@ test.describe("Halaman /items dan /items/[kind]/[slug]", () => {
     // Bebas em dash.
     expect(await page.locator("body").innerText()).not.toContain("—");
 
-    // 10 tab kategori + jumlah awal 918 furnitur + pagination 40/halaman.
+    // 10 tab kategori + jumlah awal 986 furnitur + pagination 40/halaman.
     await expect(page.getByRole("tab", { name: /^Furnitur\b/ })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    await expect(page.locator("body")).toContainText("918 item");
-    await expect(page.locator("body")).toContainText("Halaman 1 / 23");
+    await expect(page.locator("body")).toContainText("986 item");
+    await expect(page.locator("body")).toContainText("Halaman 1 / 25");
 
     // Screenshot 1280px daftar /id/items.
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -52,7 +52,7 @@ test.describe("Halaman /items dan /items/[kind]/[slug]", () => {
     // Pagination halaman 2 -> tersimpan di URL (?page=2).
     await page.getByRole("button", { name: "Berikutnya" }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.locator("body")).toContainText("Halaman 2 / 23");
+    await expect(page.locator("body")).toContainText("Halaman 2 / 25");
 
     // Filter Kualitas = rare & sortir = price-desc -> tersimpan di URL dan bertahan setelah reload.
     await page.locator("#items-quality-select").selectOption("rare");
@@ -67,7 +67,7 @@ test.describe("Halaman /items dan /items/[kind]/[slug]", () => {
     // Pindah tab Resep -> ?tab=recipe dan reset sub-filter.
     await page.getByRole("tab", { name: /Resep/ }).click();
     await expect(page).toHaveURL(/tab=recipe/);
-    await expect(page.locator("body")).toContainText("432 item");
+    await expect(page.locator("body")).toContainText("450 item");
 
     // Pencarian tanpa hasil -> empty state + tombol Atur Ulang.
     await page.locator("#items-search-input").fill("tidak-mungkin-ada-xyz");
@@ -75,7 +75,7 @@ test.describe("Halaman /items dan /items/[kind]/[slug]", () => {
       page.getByRole("heading", { name: "Tidak ada item yang cocok" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Atur Ulang" }).first().click();
-    await expect(page.locator("body")).toContainText("432 item");
+    await expect(page.locator("body")).toContainText("450 item");
 
     // Detail item furnitur buatan resep: /id/items/furniture/diy-bench -> resep & bahan resep.
     await page.goto("/id/items/furniture/diy-bench", { waitUntil: "networkidle" });

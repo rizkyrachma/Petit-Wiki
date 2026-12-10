@@ -56,16 +56,31 @@ test.describe("Halaman data hasil sinkronisasi penuh", () => {
       fullPage: true,
     });
 
-    // 4. Calendar: Pasar & Kalender (musim + ulang tahun).
+    // 4. Calendar: Pasar (Greenmarket + Glenn's Goods) & Kalender (12 bulan, Musim, 107 Makhluk Musiman, 69 Greenmarket).
     await page.goto("/id/calendar?tab=market", { waitUntil: "networkidle" });
-    await expect(page.locator("body")).toContainText("69 jadwal");
+    await expect(page.locator("body")).toContainText("Permintaan pekan ini:");
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "market-1280.png"),
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: "Glenn's Goods" }).click();
+    await expect(page).toHaveURL(/mode=glenn/);
+    await expect(page.locator("body")).toContainText("943 barang");
+
     await page.getByRole("tab", { name: /Kalender/ }).click();
     await expect(page).toHaveURL(/tab=calendar/);
-    await expect(page.locator("body")).toContainText("Ulang Tahun Tetangga");
+    await expect(page.locator("body")).toContainText("Ulang Tahun");
+    await expect(page.locator("body")).toContainText("Makhluk Musiman");
+    await expect(page.locator("body")).toContainText("107");
+    await expect(page.locator("body")).toContainText("Greenmarket");
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "calendar-1280.png"),
+      fullPage: true,
+    });
 
     // 5. Guides & detail panduan.
     await page.goto("/id/guides", { waitUntil: "networkidle" });
-    await expect(page.locator("body")).toContainText("35 panduan");
+    await expect(page.locator("body")).toContainText("37 panduan");
     await page.locator("a[href='/id/guides/redeem-codes']").click();
     await expect(page).toHaveURL(/\/id\/guides\/redeem-codes$/);
     await expect(
@@ -74,7 +89,7 @@ test.describe("Halaman data hasil sinkronisasi penuh", () => {
 
     // 6. News.
     await page.goto("/id/news", { waitUntil: "networkidle" });
-    await expect(page.locator("body")).toContainText("53 berita");
+    await expect(page.locator("body")).toContainText("54 berita");
 
     // Bebas em dash.
     expect(await page.locator("body").innerText()).not.toContain("—");
@@ -88,6 +103,7 @@ test.describe("Halaman data hasil sinkronisasi penuh", () => {
     for (const route of [
       "/id/items?tab=furniture-set",
       "/id/world?tab=islet",
+      "/id/calendar?tab=market",
       "/id/calendar?tab=calendar",
       "/id/guides",
       "/id/guides/starsea-call",
@@ -102,6 +118,13 @@ test.describe("Halaman data hasil sinkronisasi penuh", () => {
         overflow.scrollWidth,
         `Overflow horizontal pada ${route} di 360px`,
       ).toBeLessThanOrEqual(overflow.clientWidth);
+      if (route === "/id/calendar?tab=market") {
+        fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "market-360.png"),
+          fullPage: true,
+        });
+      }
     }
   });
 });

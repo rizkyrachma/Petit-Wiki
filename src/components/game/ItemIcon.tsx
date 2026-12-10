@@ -3,16 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { getInitials } from "@/lib/format";
 
-export type IconSize = "sm" | "md" | "lg";
+export type IconSize = "xs" | "sm" | "md" | "lg";
 export type IconVisualState = "loading" | "loaded" | "error";
 
 const SIZE_PX: Record<IconSize, number> = {
+  xs: 24,
   sm: 48,
   md: 64,
   lg: 96,
 };
 
 const SIZE_BOX_CLASS: Record<IconSize, string> = {
+  xs: "h-6 w-6 text-[10px]",
   sm: "h-12 w-12 text-sm",
   md: "h-16 w-16 text-base",
   lg: "h-24 w-24 text-2xl",
@@ -104,7 +106,7 @@ export function ItemIcon({
           decoding="async"
           onLoad={() => setLoadRecord({ src, status: "loaded" })}
           onError={() => setLoadRecord({ src, status: "error" })}
-          className={`h-full w-full object-contain p-1 transition-opacity duration-200 ${
+          className={`h-full w-full object-contain ${size === "xs" ? "p-0.5" : "p-1"} transition-opacity duration-200 ${
             effectiveState === "loaded" ? "opacity-100" : "opacity-0"
           }`}
         />
