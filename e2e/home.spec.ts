@@ -42,21 +42,37 @@ test.describe("Beranda /[locale] dan layout global", () => {
     expect(boxScrolled?.y).toBe(0);
     await page.evaluate(() => window.scrollTo(0, 0));
 
-    // Pencarian pil di bagian pembuka memberi umpan balik saat dikirim.
+    // Pencarian pil di bagian pembuka + dua tombol gelap Daftar NPC & Daftar Item.
+    await expect(page.getByRole("link", { name: "Daftar NPC" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Daftar Item" })).toBeVisible();
     await page.getByLabel("Kolom pencarian Petit Wiki").fill("Manna");
     await page.locator("#pencarian button[type='submit']").click();
     await expect(page.locator("#pencarian [role='status']")).toContainText("Manna");
 
-    // 6 item nyata dari /data tampil di #item-pilihan dan dapat dipilih.
-    const featuredSection = page.locator("#item-pilihan");
-    const itemSlots = featuredSection.locator("button");
-    await expect(itemSlots).toHaveCount(6);
-    await itemSlots.nth(1).click();
+    // Urutan persis 5 bagian di Beranda: Pembuka -> Jelajahi wiki -> Kalender & Reset Harian -> Terbaru -> Sorotan NPC.
+    const yPembuka = (await page.locator("#pembuka").boundingBox())?.y ?? 0;
+    const yKategori = (await page.locator("#kategori").boundingBox())?.y ?? 0;
+    const yKalender = (await page.locator("#kalender-reset").boundingBox())?.y ?? 0;
+    const yTerbaru = (await page.locator("#terbaru").boundingBox())?.y ?? 0;
+    const yNpc = (await page.locator("#sorotan-npc").boundingBox())?.y ?? 0;
+    expect(yPembuka).toBeLessThan(yKategori);
+    expect(yKategori).toBeLessThan(yKalender);
+    expect(yKalender).toBeLessThan(yTerbaru);
+    expect(yTerbaru).toBeLessThan(yNpc);
 
-    // Bagian Terbaru: FrameCard, Tabs, ListRow nyata, dan Lihat Selengkapnya menuju /id/guides.
+    // Kalender & Reset Harian memakai data nyata (ResetCountdown + NextBirthdayCard + BirthdayCalendar).
+    const calSection = page.locator("#kalender-reset");
+    await expect(calSection).toContainText("Reset Server Harian");
+    await expect(calSection).toContainText("Ulang tahun berikutnya");
+    await expect(calSection).toContainText("Sen");
+
+    // Bagian Terbaru: FrameCard, 4 tab (Semua, Guide, Pembaruan, Event), dan Lihat Selengkapnya menuju /id/guides.
     const latestSection = page.locator("#terbaru");
     await latestSection.getByRole("button", { name: "Slide berikutnya" }).click();
-    await latestSection.getByRole("tab", { name: "Panduan", exact: true }).click();
+    await expect(latestSection.getByRole("tab", { name: "Semua", exact: true })).toHaveAttribute("aria-selected", "true");
+    await latestSection.getByRole("tab", { name: "Pembaruan", exact: true }).click();
+    await latestSection.getByRole("tab", { name: "Event", exact: true }).click();
+    await latestSection.getByRole("tab", { name: "Guide", exact: true }).click();
     await expect(
       latestSection.getByRole("link", { name: "Lihat Selengkapnya" }),
     ).toHaveAttribute("href", "/id/guides");
@@ -128,7 +144,8 @@ test.describe("Beranda /[locale] dan layout global", () => {
       { label: "360-potret", width: 360, height: 800 },
       { label: "360-lanskap", width: 640, height: 360 },
       { label: "390-potret", width: 390, height: 844 },
-      { label: "390-lanskap", width: 844, height: 390 },
+      { label: "599-ponsel", width: 599, height: 800 },
+      { label: "600-tablet", width: 600, height: 800 },
       { label: "768", width: 768, height: 1024 },
       { label: "1024", width: 1024, height: 768 },
       { label: "1280", width: 1280, height: 800 },
@@ -147,6 +164,20 @@ test.describe("Beranda /[locale] dan layout global", () => {
         overflow.scrollWidth,
         `Overflow horizontal pada ${vp.label} (${vp.width}x${vp.height})`,
       ).toBeLessThanOrEqual(overflow.clientWidth);
+
+      if (vp.label === "599-ponsel") {
+        await expect(
+          page.locator("nav[aria-label='Navigasi bawah ponsel']"),
+        ).toBeVisible();
+      }
+      if (vp.label === "600-tablet") {
+        await expect(
+          page.locator("nav[aria-label='Navigasi bawah ponsel']"),
+        ).toBeHidden();
+        await expect(
+          page.locator("header#topbar nav[aria-label='Navigasi utama']"),
+        ).toBeVisible();
+      }
 
       if (vp.label === "360-potret") {
         // Bar bawah ponsel tampil di layar kecil, dan TopBar tetap sticky.

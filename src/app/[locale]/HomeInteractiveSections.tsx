@@ -7,28 +7,15 @@ import {
   ChipList,
   FrameCard,
   GameCard,
-  ItemSlot,
   ListRow,
   NpcAvatar,
   PillButton,
-  QualityBadge,
   StatRow,
   Tabs,
   type FrameSlide,
   type TabItem,
 } from "@/components/game";
-import type { QualityKey } from "@/lib/format";
 import type { HomeMessages } from "@/lib/i18n";
-
-export interface FeaturedItemDto {
-  id: string;
-  name: string;
-  iconUrl: string | null;
-  qualityKey: QualityKey;
-  qualityLabel: string;
-  category: string;
-  buyPrice: number | null;
-}
 
 export interface SpotlightNpcDto {
   id: string;
@@ -39,6 +26,20 @@ export interface SpotlightNpcDto {
   iconUrl: string | null;
   alsoLikes: string | null;
   favoriteHomeStyle: string | null;
+}
+
+export interface LatestRowDto {
+  id: string;
+  category: string;
+  date: string;
+  title: string;
+  href: string;
+}
+
+export interface LatestSlideDto {
+  id: string;
+  title: string;
+  caption: string;
 }
 
 export function HomeHeroSearch({
@@ -94,67 +95,6 @@ export function HomeHeroSearch({
   );
 }
 
-export function HomeFeaturedItems({
-  items,
-  messages,
-}: {
-  items: readonly FeaturedItemDto[];
-  messages: HomeMessages["featuredItems"];
-}) {
-  const [selectedId, setSelectedId] = useState<string>(items[0]?.id ?? "");
-  const activeItem = items.find((item) => item.id === selectedId) ?? items[0];
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        {items.map((item) => (
-          <ItemSlot
-            key={item.id}
-            name={item.name}
-            iconUrl={item.iconUrl}
-            qualityKey={item.qualityKey}
-            qualityLabel={item.qualityLabel}
-            selected={item.id === activeItem?.id}
-            onClick={() => setSelectedId(item.id)}
-          />
-        ))}
-      </div>
-
-      {activeItem && (
-        <GameCard className="grid gap-4 sm:grid-cols-12 sm:items-center">
-          <div className="min-w-0 space-y-1.5 sm:col-span-5">
-            <h3 className="truncate text-xl font-black italic text-ink-primary">
-              {activeItem.name}
-            </h3>
-            <QualityBadge
-              qualityKey={activeItem.qualityKey}
-              label={activeItem.qualityLabel}
-            />
-          </div>
-          <dl className="sm:col-span-7">
-            <StatRow
-              label={messages.selectedCategoryLabel}
-              value={activeItem.category}
-            />
-            <StatRow
-              label={messages.selectedPriceLabel}
-              value={
-                activeItem.buyPrice !== null
-                  ? `${activeItem.buyPrice} ${messages.coinUnit}`
-                  : messages.unrecorded
-              }
-            />
-            <StatRow
-              label={messages.selectedQualityLabel}
-              value={activeItem.qualityLabel}
-            />
-          </dl>
-        </GameCard>
-      )}
-    </div>
-  );
-}
-
 function SlideArtwork({ variant }: { variant: 0 | 1 | 2 }) {
   if (variant === 0) {
     return (
@@ -171,7 +111,13 @@ function SlideArtwork({ variant }: { variant: 0 | 1 | 2 }) {
             transform="rotate(-14 110 74)"
           />
           <circle cx="110" cy="72" r="38" fill="var(--color-teal)" />
-          <circle cx="96" cy="58" r="9" fill="var(--color-cream-light)" opacity="0.28" />
+          <circle
+            cx="96"
+            cy="58"
+            r="9"
+            fill="var(--color-cream-light)"
+            opacity="0.28"
+          />
           <circle cx="172" cy="30" r="6" fill="var(--color-star-gold)" />
           <circle cx="44" cy="40" r="4" fill="var(--color-star-white)" />
         </svg>
@@ -237,44 +183,64 @@ function SlideArtwork({ variant }: { variant: 0 | 1 | 2 }) {
           fill="var(--color-yellow-primary)"
         />
         <circle cx="52" cy="48" r="10" fill="var(--color-block-honey)" />
-        <circle cx="168" cy="92" r="12" fill="var(--color-teal)" opacity="0.8" />
+        <circle
+          cx="168"
+          cy="92"
+          r="12"
+          fill="var(--color-teal)"
+          opacity="0.8"
+        />
       </svg>
     </div>
   );
 }
 
-export interface LatestRowDto {
-  id: string;
-  category: string;
-  date: string;
-  title: string;
-  href: string;
-}
-
-export interface LatestSlideDto {
-  id: string;
-  title: string;
-  caption: string;
+function renderRowList(
+  rows: readonly LatestRowDto[],
+  emptyPlaceholder: string,
+) {
+  if (rows.length === 0) {
+    return (
+      <p className="py-4 text-sm font-bold text-ink-secondary">
+        {emptyPlaceholder}
+      </p>
+    );
+  }
+  return (
+    <div>
+      {rows.map((row) => (
+        <ListRow
+          key={row.id}
+          category={row.category}
+          date={row.date}
+          title={row.title}
+          href={row.href}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function HomeLatestSection({
   messages,
   slides: realSlides,
-  newsRows,
+  allRows,
   guideRows,
   updateRows,
+  eventRows,
   newsHref,
   guidesHref,
 }: {
   messages: HomeMessages["latest"];
   slides: readonly LatestSlideDto[];
-  newsRows: readonly LatestRowDto[];
+  allRows: readonly LatestRowDto[];
   guideRows: readonly LatestRowDto[];
   updateRows: readonly LatestRowDto[];
+  eventRows: readonly LatestRowDto[];
   newsHref: string;
   guidesHref: string;
 }) {
-  const [activeTab, setActiveTab] = useState<string>("news");
+  const [activeTab, setActiveTab] = useState<string>("all");
 
   const slides: FrameSlide[] = realSlides.map((slide, index) => ({
     id: slide.id,
@@ -285,55 +251,24 @@ export function HomeLatestSection({
 
   const tabItems: TabItem[] = [
     {
-      id: "news",
-      label: messages.tabs.news,
-      content: (
-        <div>
-          {newsRows.map((row) => (
-            <ListRow
-              key={row.id}
-              category={row.category}
-              date={row.date}
-              title={row.title}
-              href={row.href}
-            />
-          ))}
-        </div>
-      ),
+      id: "all",
+      label: messages.tabs.all,
+      content: renderRowList(allRows, messages.emptyPlaceholder),
     },
     {
       id: "guides",
       label: messages.tabs.guides,
-      content: (
-        <div>
-          {guideRows.map((row) => (
-            <ListRow
-              key={row.id}
-              category={row.category}
-              date={row.date}
-              title={row.title}
-              href={row.href}
-            />
-          ))}
-        </div>
-      ),
+      content: renderRowList(guideRows, messages.emptyPlaceholder),
     },
     {
       id: "updates",
       label: messages.tabs.updates,
-      content: (
-        <div>
-          {updateRows.map((row) => (
-            <ListRow
-              key={row.id}
-              category={row.category}
-              date={row.date}
-              title={row.title}
-              href={row.href}
-            />
-          ))}
-        </div>
-      ),
+      content: renderRowList(updateRows, messages.emptyPlaceholder),
+    },
+    {
+      id: "events",
+      label: messages.tabs.events,
+      content: renderRowList(eventRows, messages.emptyPlaceholder),
     },
   ];
 
@@ -346,7 +281,7 @@ export function HomeLatestSection({
       </div>
 
       <GameCard className="min-w-0 space-y-5 lg:col-span-7">
-        <Tabs items={tabItems} onChange={setActiveTab} />
+        <Tabs items={tabItems} defaultTabId="all" onChange={setActiveTab} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <PillButton variant="cream" href={viewAllHref}>

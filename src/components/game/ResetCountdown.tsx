@@ -10,6 +10,7 @@ import {
 import { formatHms, getResetCountdownState } from "@/lib/calendar-utils";
 
 export interface ResetCountdownProps {
+  locale?: "id" | "en";
   title?: string;
   regions?: readonly ResetRegionConfig[];
   noticeDurationMs?: number;
@@ -17,6 +18,11 @@ export interface ResetCountdownProps {
   forceJustResetRegionId?: ResetRegionConfig["id"];
   className?: string;
 }
+
+const REGION_LABELS: Record<"id" | "en", Record<ResetRegionConfig["id"], string>> = {
+  id: { asia: "Asia", europe: "Eropa", america: "Amerika" },
+  en: { asia: "Asia", europe: "Europe", america: "America" },
+};
 
 function subscribeSecond(callback: () => void): () => void {
   const timerId = window.setInterval(callback, 1000);
@@ -32,13 +38,17 @@ function getServerSecondMs(): null {
 }
 
 export function ResetCountdown({
-  title = "Reset Server Harian",
+  locale = "id",
+  title,
   regions = RESET_REGIONS,
   noticeDurationMs = RESET_NOTICE_DURATION_MS,
   caption,
   forceJustResetRegionId,
   className = "",
 }: ResetCountdownProps) {
+  const isEn = locale === "en";
+  const resolvedTitle = title ?? (isEn ? "Daily Server Reset" : "Reset Server Harian");
+  const justResetText = isEn ? "Just reset" : "Baru saja reset";
   const nowMs = useSyncExternalStore(
     subscribeSecond,
     getClientSecondMs,
@@ -91,25 +101,32 @@ export function ResetCountdown({
     nowMs === null && !forceJustResetRegionId
       ? ""
       : states
-          .map((item) =>
-            item.justReset
-              ? `${item.region.label}: Baru saja reset.`
-              : `${item.region.label}: ${item.hours} jam ${item.minutes} menit lagi.`,
-          )
+          .map((item) => {
+            const label = REGION_LABELS[locale][item.region.id] ?? item.region.label;
+            return item.justReset
+              ? `${label}: ${justResetText}.`
+              : isEn
+                ? `${label}: ${item.hours} hours ${item.minutes} minutes remaining.`
+                : `${label}: ${item.hours} jam ${item.minutes} menit lagi.`;
+          })
           .join(" ");
 
   const hasPlaceholderConfig = regions.some((r) => r.isPlaceholder);
   const resolvedCaption =
     caption ??
     (hasPlaceholderConfig
-      ? "Hitung mundur berjalan otomatis. Jam reset pada konfigurasi masih berupa placeholder dan perlu diisi dari game."
-      : "Hitung mundur berjalan otomatis mengikuti jadwal reset harian tiap wilayah.");
+      ? isEn
+        ? "Countdown updates automatically. Configured reset times are placeholders and should be verified from the game."
+        : "Hitung mundur berjalan otomatis. Jam reset pada konfigurasi masih berupa placeholder dan perlu diisi dari game."
+      : isEn
+        ? "Countdown updates automatically for each server region."
+        : "Hitung mundur berjalan otomatis mengikuti jadwal reset harian tiap wilayah.");
 
   return (
     <GameCard className={`space-y-4 p-5 ${className}`.trim()}>
       <div className="rounded-pill bg-cream-bg px-4 py-2 text-center">
         <h3 className="text-base font-black italic text-ink-primary">
-          {title}
+          {resolvedTitle}
         </h3>
       </div>
 
@@ -120,11 +137,11 @@ export function ResetCountdown({
             className="flex min-h-18 flex-col items-center justify-center gap-1 rounded-slot bg-star-white px-3 py-3 text-center shadow-card-press"
           >
             <span className="text-xs font-extrabold text-ink-secondary">
-              {region.label}
+              {REGION_LABELS[locale][region.id] ?? region.label}
             </span>
             {justReset ? (
               <span className="text-sm font-black italic text-teal">
-                Baru saja reset
+                {justResetText}
               </span>
             ) : (
               <span

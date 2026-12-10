@@ -8,11 +8,9 @@ import {
   CategoryCard,
   Chip,
   ChipList,
-  FilterPanel,
   FrameCard,
   GameCard,
   InventoryGrid,
-  ItemCard,
   ItemIcon,
   ItemSlot,
   ListRow,
@@ -26,10 +24,8 @@ import {
   TopBar,
   WaveDivider,
   type BirthdayNeighborEntry,
-  type FilterGroup,
   type FrameSlide,
   type NavItem,
-  type SortOption,
   type TabItem,
 } from "@/components/game";
 import type { QualityKey } from "@/lib/format";
@@ -158,41 +154,6 @@ const QUALITY_FILTERS: readonly { key: "all" | QualityKey; label: string }[] = [
   { key: "miracle", label: "Miracle" },
 ];
 
-const DEMO_FILTER_GROUPS: readonly FilterGroup[] = [
-  {
-    id: "kategori",
-    label: "Kategori",
-    initialVisible: 4,
-    options: [
-      { value: "kursi", label: "Kursi", count: 24 },
-      { value: "meja", label: "Meja", count: 18 },
-      { value: "lampu", label: "Lampu", count: 12 },
-      { value: "hiasan", label: "Hiasan", count: 9 },
-      { value: "rak", label: "Rak", count: 6 },
-      { value: "karpet", label: "Karpet", count: 4 },
-      { value: "kolam", label: "Kolam", count: 0 },
-    ],
-  },
-  {
-    id: "kualitas",
-    label: "Kualitas",
-    initialVisible: 6,
-    options: [
-      { value: "common", label: "Biasa", count: 31 },
-      { value: "uncommon", label: "Berkualitas", count: 19 },
-      { value: "rare", label: "Langka", count: 8 },
-      { value: "stellar", label: "Stellar", count: 2 },
-      { value: "miracle", label: "Miracle", count: 0 },
-    ],
-  },
-];
-
-const DEMO_SORT_OPTIONS: readonly SortOption[] = [
-  { value: "catalog", label: "Urutan Katalog" },
-  { value: "name-asc", label: "Nama A ke Z" },
-  { value: "price-desc", label: "Harga Tertinggi" },
-];
-
 const DEMO_BIRTHDAYS: readonly BirthdayNeighborEntry[] = [
   {
     id: "b-koko",
@@ -248,22 +209,7 @@ export function ComponentsShowcase() {
   const [selectedItemId, setSelectedItemId] = useState(DEMO_ITEMS[3].id);
   const [selectedNpcId, setSelectedNpcId] = useState<string>(DEMO_NPCS[0].id);
   const [selectedRowTitle, setSelectedRowTitle] = useState("Pembaruan Katalog Furnitur");
-  const [panelFilters, setPanelFilters] = useState<Record<string, readonly string[]>>({
-    kategori: ["kursi"],
-    kualitas: ["rare"],
-  });
-  const [panelSort, setPanelSort] = useState("catalog");
   const [simulateJustReset, setSimulateJustReset] = useState(false);
-
-  const handleTogglePanelFilter = (groupId: string, value: string) => {
-    setPanelFilters((prev) => {
-      const current = prev[groupId] ?? [];
-      const next = current.includes(value)
-        ? current.filter((v) => v !== value)
-        : [...current, value];
-      return { ...prev, [groupId]: next };
-    });
-  };
 
   const filteredItems =
     selectedQuality === "all"
@@ -761,7 +707,7 @@ export function ComponentsShowcase() {
               summary="set, ukuran, kualitas"
               iconName="furniture"
               iconBgClass="bg-block-honey"
-              href="#item-card"
+              href="#kualitas-dan-ikon"
             />
             <CategoryCard
               title="Resep"
@@ -796,88 +742,6 @@ export function ComponentsShowcase() {
               disabled
             />
           </div>
-        </section>
-
-        <section id="item-card" className="space-y-4">
-          <div className="space-y-1">
-            <h2 className="text-2xl font-black italic sm:text-3xl">
-              ItemCard (Favorit localStorage)
-            </h2>
-            <p className="text-sm font-bold text-ink-secondary">
-              Ubin gambar berbingkai lembut, tombol bintang 44 px terpisah dari tautan kartu, lencana Kualitas, ukuran, dan harga koin.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <ItemCard
-              id="dev-card-1"
-              name="Kursi Kayu Biasa"
-              iconUrl={DEMO_QUALITY_ICONS.common}
-              qualityKey="common"
-              qualityLabel="Biasa"
-              sizeText="1 x 1"
-              price={120}
-              href="#item-card"
-            />
-            <ItemCard
-              id="dev-card-2"
-              name="Teleskop Langit Berbingkai Ganda untuk Observatorium"
-              iconUrl={DEMO_QUALITY_ICONS.rare}
-              qualityKey="rare"
-              qualityLabel="Langka"
-              sizeText="2 x 2"
-              price={540}
-              href="#item-card"
-            />
-            <ItemCard
-              id="dev-card-3"
-              name="Mahkota Planet"
-              iconUrl={DEMO_QUALITY_ICONS.miracle}
-              qualityKey="miracle"
-              qualityLabel="Miracle"
-              sizeText="2 x 3"
-              price={2800}
-              onClick={() => setActionCount((c) => c + 1)}
-            />
-            <ItemCard
-              id="dev-card-4"
-              name="Benda Misterius (Ikon Gagal & Kualitas Kosong)"
-              iconUrl={BROKEN_ICON_URL}
-              qualityKey="unknown"
-              sizeText={null}
-              price={null}
-              onClick={() => setActionCount((c) => c + 1)}
-            />
-            <ItemCard
-              id="dev-card-5"
-              name="Item Nonaktif"
-              iconUrl={DEMO_QUALITY_ICONS.uncommon}
-              qualityKey="uncommon"
-              qualityLabel="Berkualitas"
-              sizeText="1 x 2"
-              price={260}
-              disabled
-            />
-          </div>
-        </section>
-
-        <section id="filter-panel" className="space-y-4">
-          <div className="space-y-1">
-            <h2 className="text-2xl font-black italic sm:text-3xl">
-              FilterPanel (Desktop & Lembar Bawah Ponsel)
-            </h2>
-            <p className="text-sm font-bold text-ink-secondary">
-              Chip dengan jumlah hasil, chip 0 hasil tetap tampil redup, ekspansi [n] lainnya, dan lembar bawah otomatis di bawah 600 px.
-            </p>
-          </div>
-          <FilterPanel
-            groups={DEMO_FILTER_GROUPS}
-            selected={panelFilters}
-            onToggleOption={handleTogglePanelFilter}
-            onClearAll={() => setPanelFilters({})}
-            sortOptions={DEMO_SORT_OPTIONS}
-            selectedSort={panelSort}
-            onSortChange={setPanelSort}
-          />
         </section>
 
         <section id="kalender-reset" className="space-y-5">

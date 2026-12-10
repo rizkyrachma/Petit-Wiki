@@ -92,7 +92,7 @@ export function TopBar({
             <span>PETIT WIKI</span>
           </a>
 
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-2 md:flex">
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 min-[600px]:flex lg:gap-2">
             {items.map((item) => {
               const isActive = item.id === activeId;
               return (
@@ -101,7 +101,7 @@ export function TopBar({
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   onClick={(e) => handleNavClick(item, e)}
-                  className={`relative inline-flex min-h-11 flex-col items-center justify-center rounded-pill px-4 py-2 text-base font-extrabold italic transition-colors duration-150 ${
+                  className={`relative inline-flex min-h-11 flex-col items-center justify-center rounded-pill px-2.5 py-2 text-sm font-extrabold italic transition-colors duration-150 lg:px-4 lg:text-base ${
                     isActive
                       ? "text-yellow-primary"
                       : "text-star-white hover:text-yellow-soft"
@@ -146,7 +146,7 @@ export function TopBar({
               aria-expanded={menuOpen}
               aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill bg-brown-footer px-3 text-sm font-extrabold italic text-star-white md:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill bg-brown-footer px-3 text-sm font-extrabold italic text-star-white min-[600px]:hidden"
             >
               {menuOpen ? "Tutup" : "Menu"}
             </button>
@@ -156,7 +156,7 @@ export function TopBar({
         {menuOpen && (
           <nav
             aria-label="Menu lipat ponsel"
-            className="px-4 pb-5 pt-3 md:hidden"
+            className="px-4 pb-5 pt-3 min-[600px]:hidden"
           >
             <ul className="space-y-1">
               {items.map((item) => {
@@ -188,7 +188,7 @@ export function TopBar({
         aria-label="Navigasi bawah ponsel"
         className={`${
           embedded ? "mt-3 rounded-t-card" : "fixed inset-x-0 bottom-0 z-30 rounded-t-card"
-        } bg-brown-nav px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-star-white shadow-[0_-4px_0_rgba(58,47,41,0.2)] md:hidden`}
+        } bg-brown-nav px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-star-white shadow-[0_-4px_0_rgba(58,47,41,0.2)] min-[600px]:hidden`}
       >
         <ul className="grid grid-cols-5 gap-0.5">
           {items.slice(0, 5).map((item) => {

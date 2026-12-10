@@ -112,22 +112,8 @@ test.describe("/dev/components pratinjau komponen", () => {
     await tabSection.getByRole("button", { name: /Mengenal 5 Tingkat Kualitas/ }).click();
     await expect(tabSection).toContainText("Baris terpilih: Mengenal 5 Tingkat Kualitas Furnitur");
 
-    // Interaksi 5 komponen baru: CategoryCard, ItemCard (favorit localStorage), FilterPanel, ResetCountdown, BirthdayCalendar.
+    // Interaksi 3 komponen baru: CategoryCard, ResetCountdown, BirthdayCalendar + NextBirthdayCard.
     await expect(page.locator("#category-card")).toContainText("986 halaman");
-    const itemCardSection = page.locator("#item-card");
-    const favBtn = itemCardSection.getByRole("button", {
-      name: "Simpan Kursi Kayu Biasa ke favorit",
-    });
-    await favBtn.click();
-    await expect(
-      itemCardSection.getByRole("button", {
-        name: "Hapus Kursi Kayu Biasa dari favorit",
-      }),
-    ).toHaveAttribute("aria-pressed", "true");
-
-    const filterSection = page.locator("#filter-panel");
-    await filterSection.getByRole("button", { name: "3 lainnya" }).click();
-    await expect(filterSection.getByRole("button", { name: /Kolam \(0\)/ })).toBeVisible();
 
     const calSection = page.locator("#kalender-reset");
     await expect(calSection).toContainText("5 hari lagi");
@@ -231,12 +217,7 @@ test.describe("/dev/components pratinjau komponen", () => {
         await page.keyboard.press("Escape");
         await expect(page.locator("nav[aria-label='Menu lipat ponsel']")).toBeHidden();
 
-        // Uji lembar bawah FilterPanel & BirthdayCalendar pada ponsel 360px.
-        const filterMobile = page.locator("#filter-panel");
-        await filterMobile.getByRole("button", { name: /^Filter/ }).click();
-        await expect(page.getByRole("dialog", { name: "Filter" })).toBeVisible();
-        await page.keyboard.press("Escape");
-
+        // Uji lembar bawah BirthdayCalendar pada ponsel 360px.
         const calMobile = page.locator("#kalender-reset");
         await calMobile.getByRole("button", { name: /Ulang tahun pada 15 Desember/ }).click();
         await expect(page.getByRole("dialog", { name: /Ulang tahun 15 Desember/ })).toBeVisible();

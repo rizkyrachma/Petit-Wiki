@@ -60,33 +60,18 @@ export interface HomeMessages {
       changelog: { title: string; detail: string };
     };
   };
-  featuredItems: {
+  calendarReset: {
     heading: string;
-    subheading: string;
-    selectedPriceLabel: string;
-    selectedCategoryLabel: string;
-    selectedQualityLabel: string;
-    coinUnit: string;
-    unrecorded: string;
   };
   latest: {
     heading: string;
     viewAll: string;
-    viewAllNotice: string;
+    emptyPlaceholder: string;
     tabs: {
-      news: string;
+      all: string;
       guides: string;
       updates: string;
-    };
-    slides: readonly {
-      id: string;
-      title: string;
-      caption: string;
-    }[];
-    rows: {
-      news: readonly { category: string; date: string; title: string }[];
-      guides: readonly { category: string; date: string; title: string }[];
-      updates: readonly { category: string; date: string; title: string }[];
+      events: string;
     };
   };
   npcSpotlight: {
@@ -179,8 +164,8 @@ const MESSAGES: Record<Locale, HomeMessages> = {
       searchButton: "Cari",
       searchPendingNotice:
         "[Halaman hasil pencarian disiapkan pada tahap berikutnya. Kata kunci:",
-      secondaryNeighbors: "Sorotan Tetangga",
-      secondaryItems: "Item Pilihan",
+      secondaryNeighbors: "Daftar NPC",
+      secondaryItems: "Daftar Item",
       planetAlt: "Ilustrasi planet bercincin dan bintang buatan sendiri",
     },
     categories: {
@@ -213,93 +198,18 @@ const MESSAGES: Record<Locale, HomeMessages> = {
         changelog: { title: "Catatan Perubahan", detail: "perubahan tiap pembaruan" },
       },
     },
-    featuredItems: {
-      heading: "Item Pilihan",
-      subheading: "Enam contoh furnitur dari data katalog beserta tingkat Kualitasnya.",
-      selectedPriceLabel: "Harga Beli",
-      selectedCategoryLabel: "Kategori",
-      selectedQualityLabel: "Kualitas",
-      coinUnit: "Koin",
-      unrecorded: "Belum tercatat",
+    calendarReset: {
+      heading: "Kalender & Reset Harian",
     },
     latest: {
       heading: "Terbaru",
       viewAll: "Lihat Selengkapnya",
-      viewAllNotice: "[Halaman daftar berita dan panduan disiapkan pada tahap berikutnya.]",
+      emptyPlaceholder: "[Belum ada catatan pada kategori ini.]",
       tabs: {
-        news: "Berita",
-        guides: "Panduan",
+        all: "Semua",
+        guides: "Guide",
         updates: "Pembaruan",
-      },
-      slides: [
-        {
-          id: "slide-1",
-          title: "[Sorotan Panduan Pemula]",
-          caption: "[Ringkasan singkat panduan awal untuk pemain baru.]",
-        },
-        {
-          id: "slide-2",
-          title: "[Catatan Pembaruan Data Katalog]",
-          caption: "[Ringkasan pembaruan data tetangga dan furnitur dari API.]",
-        },
-        {
-          id: "slide-3",
-          title: "[Tips Hadiah Favorit Tetangga]",
-          caption: "[Ringkasan cara memilih hadiah sesuai kesukaan tiap tetangga.]",
-        },
-      ],
-      rows: {
-        news: [
-          {
-            category: "Berita",
-            date: "[Tanggal 1]",
-            title: "[Judul berita komunitas atau pengumuman wiki pertama]",
-          },
-          {
-            category: "Berita",
-            date: "[Tanggal 2]",
-            title: "[Judul catatan jadwal acara musiman di Petit Planet]",
-          },
-          {
-            category: "Berita",
-            date: "[Tanggal 3]",
-            title: "[Judul ringkasan pembaruan proyek penggemar Petit Wiki]",
-          },
-        ],
-        guides: [
-          {
-            category: "Panduan",
-            date: "[Tanggal 1]",
-            title: "[Panduan awal mengenal tetangga dan hadiah favoritnya]",
-          },
-          {
-            category: "Panduan",
-            date: "[Tanggal 2]",
-            title: "[Panduan tingkat Kualitas furnitur dari Biasa sampai Miracle]",
-          },
-          {
-            category: "Panduan",
-            date: "[Tanggal 3]",
-            title: "[Panduan mengumpulkan bahan resep dan hasil alam harian]",
-          },
-        ],
-        updates: [
-          {
-            category: "Pembaruan",
-            date: "[Tanggal 1]",
-            title: "[Sinkronisasi data katalog furnitur, resep, makhluk, dan tanaman]",
-          },
-          {
-            category: "Pembaruan",
-            date: "[Tanggal 2]",
-            title: "[Pembaruan tata letak beranda responsif ponsel dan desktop]",
-          },
-          {
-            category: "Pembaruan",
-            date: "[Tanggal 3]",
-            title: "[Penambahan dukungan bahasa Indonesia dan Inggris di rute locale]",
-          },
-        ],
+        events: "Event",
       },
     },
     npcSpotlight: {
@@ -339,8 +249,8 @@ const MESSAGES: Record<Locale, HomeMessages> = {
       searchButton: "Search",
       searchPendingNotice:
         "[The search results page will be added in a later stage. Query:",
-      secondaryNeighbors: "Neighbor Spotlight",
-      secondaryItems: "Featured Items",
+      secondaryNeighbors: "Neighbor Directory",
+      secondaryItems: "Item Catalog",
       planetAlt: "Original ringed planet and stars illustration",
     },
     categories: {
@@ -373,93 +283,18 @@ const MESSAGES: Record<Locale, HomeMessages> = {
         changelog: { title: "Changelog", detail: "what each patch changed" },
       },
     },
-    featuredItems: {
-      heading: "Featured Items",
-      subheading: "Six furniture entries from catalog data with their Quality tiers.",
-      selectedPriceLabel: "Buy Price",
-      selectedCategoryLabel: "Category",
-      selectedQualityLabel: "Quality",
-      coinUnit: "Coins",
-      unrecorded: "Not recorded",
+    calendarReset: {
+      heading: "Calendar & Daily Reset",
     },
     latest: {
       heading: "Latest",
       viewAll: "View More",
-      viewAllNotice: "[News and guide listing pages will be added in a later stage.]",
+      emptyPlaceholder: "[No entries recorded in this category yet.]",
       tabs: {
-        news: "News",
+        all: "All",
         guides: "Guides",
         updates: "Updates",
-      },
-      slides: [
-        {
-          id: "slide-1",
-          title: "[Starter Guide Highlight]",
-          caption: "[Short summary of the starter guide for new players.]",
-        },
-        {
-          id: "slide-2",
-          title: "[Catalog Data Sync Note]",
-          caption: "[Summary of recent neighbor and furniture updates from the API.]",
-        },
-        {
-          id: "slide-3",
-          title: "[Neighbor Gift Tips]",
-          caption: "[Summary of how to pick gifts matched to each neighbor.]",
-        },
-      ],
-      rows: {
-        news: [
-          {
-            category: "News",
-            date: "[Date 1]",
-            title: "[First community news or wiki announcement title]",
-          },
-          {
-            category: "News",
-            date: "[Date 2]",
-            title: "[Seasonal event schedule note title for Petit Planet]",
-          },
-          {
-            category: "News",
-            date: "[Date 3]",
-            title: "[Petit Wiki fan project progress summary title]",
-          },
-        ],
-        guides: [
-          {
-            category: "Guide",
-            date: "[Date 1]",
-            title: "[Starter guide to meeting neighbors and favorite gifts]",
-          },
-          {
-            category: "Guide",
-            date: "[Date 2]",
-            title: "[Furniture Quality tier guide from Common to Miracle]",
-          },
-          {
-            category: "Guide",
-            date: "[Date 3]",
-            title: "[Daily foraging and recipe ingredient gathering guide]",
-          },
-        ],
-        updates: [
-          {
-            category: "Update",
-            date: "[Date 1]",
-            title: "[Synced furniture, recipe, critter, and crop catalog data]",
-          },
-          {
-            category: "Update",
-            date: "[Date 2]",
-            title: "[Responsive home page layout for mobile and desktop]",
-          },
-          {
-            category: "Update",
-            date: "[Date 3]",
-            title: "[Added Indonesian and English locale routes]",
-          },
-        ],
+        events: "Events",
       },
     },
     npcSpotlight: {

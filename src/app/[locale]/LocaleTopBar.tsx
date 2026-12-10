@@ -12,14 +12,14 @@ export interface LocaleTopBarProps {
 const HASH_TO_NAV: Record<string, string> = {
   "#pembuka": "home",
   "#pencarian": "search",
-  "#item-pilihan": "items",
+  "#kategori": "items",
   "#terbaru": "guides",
   "#sorotan-npc": "neighbors",
 };
 
 const SCROLL_SECTIONS: readonly { elementId: string; navId: string }[] = [
   { elementId: "pembuka", navId: "home" },
-  { elementId: "item-pilihan", navId: "items" },
+  { elementId: "kategori", navId: "items" },
   { elementId: "terbaru", navId: "guides" },
   { elementId: "sorotan-npc", navId: "neighbors" },
 ];

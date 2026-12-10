@@ -1,9 +1,13 @@
 import { notFound } from "next/navigation";
 import {
-  GameCard,
+  BirthdayCalendar,
+  CategoryCard,
   ItemIcon,
+  NextBirthdayCard,
   PillButton,
+  ResetCountdown,
   WaveDivider,
+  type BirthdayNeighborEntry,
 } from "@/components/game";
 import {
   getBanners,
@@ -25,11 +29,9 @@ import {
   getNews,
   getOutfitSets,
   getPlanetoids,
-  getQuality,
   getRecipes,
   getShops,
   t,
-  type QualityKey,
 } from "@/lib/data";
 import {
   formatBirthday,
@@ -41,76 +43,24 @@ import {
   localeToDataLang,
   type Locale,
 } from "@/lib/i18n";
-import type { Furniture, Guide, Neighbor, NewsEntry } from "@/lib/schema";
+import type { Guide, Neighbor, NewsEntry } from "@/lib/schema";
 import {
   BrowseHeadingIcon,
   CustomCategorySvgIcon,
   type CustomCategoryIconKind,
 } from "./BrowseCategoryIcons";
 import {
-  HomeFeaturedItems,
   HomeHeroSearch,
   HomeLatestSection,
   HomeNpcSpotlight,
-  type FeaturedItemDto,
   type LatestRowDto,
   type LatestSlideDto,
   type SpotlightNpcDto,
 } from "./HomeInteractiveSections";
 
-const FEATURED_QUALITY_ORDER: readonly Exclude<QualityKey, "unknown">[] = [
-  "common",
-  "uncommon",
-  "rare",
-  "stellar",
-  "miracle",
-];
-
-function selectFeaturedFurniture(
-  furnitureList: readonly Furniture[],
-  dataLang: "ind" | "eng",
-): FeaturedItemDto[] {
-  const chosen: Furniture[] = [];
-  const chosenIds = new Set<string>();
-
-  for (const tier of FEATURED_QUALITY_ORDER) {
-    const match = furnitureList.find(
-      (item) =>
-        !chosenIds.has(item.id) &&
-        Boolean(getIconUrl(item)) &&
-        getQuality(item, dataLang).key === tier,
-    );
-    if (match) {
-      chosen.push(match);
-      chosenIds.add(match.id);
-    }
-  }
-
-  for (const item of furnitureList) {
-    if (chosen.length >= 6) break;
-    if (chosenIds.has(item.id)) continue;
-    chosen.push(item);
-    chosenIds.add(item.id);
-  }
-
-  return chosen.slice(0, 6).map((item) => {
-    const quality = getQuality(item, dataLang);
-    const typeLabel = getExtraText(item, "Type", dataLang);
-    return {
-      id: item.id,
-      name: t(item.name, dataLang) || item.slug,
-      iconUrl: getIconUrl(item),
-      qualityKey: quality.key,
-      qualityLabel: quality.label,
-      category: typeLabel ?? item.category,
-      buyPrice: getFactValue(item.buyPrice),
-    };
-  });
-}
-
 function selectSpotlightNpcs(
   neighbors: readonly Neighbor[],
-  locale: "id" | "en",
+  locale: Locale,
   dataLang: "ind" | "eng",
   unrecordedLabel: string,
 ): SpotlightNpcDto[] {
@@ -214,7 +164,13 @@ function HeroPlanetIllustration({ alt }: { alt: string }) {
     >
       <svg viewBox="0 0 340 250" className="h-auto w-full">
         <defs>
-          <linearGradient id="home-planet-body" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient
+            id="home-planet-body"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
             <stop offset="0%" stopColor="var(--color-teal)" />
             <stop offset="100%" stopColor="var(--color-night-sky)" />
           </linearGradient>
@@ -244,9 +200,27 @@ function HeroPlanetIllustration({ alt }: { alt: string }) {
           transform="rotate(-14 170 132)"
         />
         <circle cx="170" cy="124" r="72" fill="url(#home-planet-body)" />
-        <circle cx="144" cy="98" r="16" fill="var(--color-cream-light)" opacity="0.22" />
-        <circle cx="198" cy="144" r="12" fill="var(--color-night-top)" opacity="0.28" />
-        <circle cx="146" cy="146" r="8" fill="var(--color-yellow-soft)" opacity="0.35" />
+        <circle
+          cx="144"
+          cy="98"
+          r="16"
+          fill="var(--color-cream-light)"
+          opacity="0.22"
+        />
+        <circle
+          cx="198"
+          cy="144"
+          r="12"
+          fill="var(--color-night-top)"
+          opacity="0.28"
+        />
+        <circle
+          cx="146"
+          cy="146"
+          r="8"
+          fill="var(--color-yellow-soft)"
+          opacity="0.35"
+        />
         <path
           d="M44 164 C 118 194, 224 166, 296 98"
           fill="none"
@@ -263,7 +237,8 @@ function HeroPlanetIllustration({ alt }: { alt: string }) {
 interface BrowseCardSpec {
   id: string;
   title: string;
-  subtitle: string;
+  count?: number;
+  summary: string;
   href?: string;
   bgClass: string;
   cdnIconUrl?: string | null;
@@ -306,7 +281,14 @@ export default async function HomePage({
 
   const omniGalleryCount = critters.length + crops.length + forage.length;
 
-  const featuredItems = selectFeaturedFurniture(furniture, dataLang);
+  const birthdayEntries: BirthdayNeighborEntry[] = neighbors.map((npc) => ({
+    id: npc.id,
+    name: t(npc.name, dataLang) || npc.slug,
+    iconUrl: getIconUrl(npc),
+    birthday: getFactValue(npc.birthday),
+    href: `/${locale}/neighbors/${npc.slug}`,
+  }));
+
   const spotlightNpcs = selectSpotlightNpcs(
     neighbors,
     locale,
@@ -314,12 +296,6 @@ export default async function HomePage({
     messages.npcSpotlight.unrecorded,
   );
 
-  const latestNewsRows = buildLatestNewsRows(
-    news,
-    locale,
-    dataLang,
-    newsMessages.categoryLabels,
-  );
   const latestGuideRows = buildLatestGuideRows(
     guides,
     locale,
@@ -327,16 +303,30 @@ export default async function HomePage({
     guidesMessages.generalCategory,
     guidesMessages.categoryLabels,
   );
-  const eventAndNoticeNews = news.filter((item) => {
+  const updateNews = news.filter((item) => {
     const cat = (item.category ?? "").trim().toLowerCase();
-    return cat === "event" || cat === "notice";
+    return cat === "notice" || cat === "news" || cat === "guide";
   });
+  const eventNews = news.filter(
+    (item) => (item.category ?? "").trim().toLowerCase() === "event",
+  );
   const latestUpdateRows = buildLatestNewsRows(
-    eventAndNoticeNews.length > 0 ? eventAndNoticeNews : news,
+    updateNews,
     locale,
     dataLang,
     newsMessages.categoryLabels,
   );
+  const latestEventRows = buildLatestNewsRows(
+    eventNews,
+    locale,
+    dataLang,
+    newsMessages.categoryLabels,
+  );
+  const latestAllRows: LatestRowDto[] = [
+    ...latestGuideRows.slice(0, 2),
+    ...latestUpdateRows.slice(0, 2),
+    ...latestEventRows.slice(0, 1),
+  ].slice(0, 5);
 
   const latestSlides: LatestSlideDto[] = guides.slice(0, 3).map((guide) => ({
     id: guide.id,
@@ -348,44 +338,39 @@ export default async function HomePage({
   const u = messages.categories.entryUnit;
   const soon = messages.categories.comingSoon;
 
-  const neighborIcon = getIconUrl(neighbors[0]);
-  const critterIcon = getIconUrl(critters[0]);
-  const furnitureIcon = getIconUrl(furniture[0]);
-  const clothingIcon = getIconUrl(clothing[0]);
-  const recipeIcon = getIconUrl(recipes[0]);
-  const generalItemIcon = getIconUrl(generalItems[0]);
-  const planetoidIcon = getIconUrl(planetoids[0]);
-  const currencyIcon = getIconUrl(currencies[0]);
-
   const browseCards: BrowseCardSpec[] = [
     {
       id: "neighbors",
       title: c.neighbors.title,
-      subtitle: `${neighbors.length} ${u} · ${c.neighbors.detail}`,
+      count: neighbors.length,
+      summary: c.neighbors.detail,
       href: `/${locale}/neighbors`,
       bgClass: "bg-block-sage",
-      cdnIconUrl: neighborIcon,
+      cdnIconUrl: getIconUrl(neighbors[0]),
     },
     {
       id: "omni-gallery",
       title: c.omniGallery.title,
-      subtitle: `${omniGalleryCount} ${u} · ${c.omniGallery.detail}`,
+      count: omniGalleryCount,
+      summary: c.omniGallery.detail,
       href: `/${locale}/items?tab=critter`,
       bgClass: "bg-block-sage",
-      cdnIconUrl: critterIcon,
+      cdnIconUrl: getIconUrl(critters[0]),
     },
     {
       id: "furniture",
       title: c.furniture.title,
-      subtitle: `${furniture.length} ${u} · ${c.furniture.detail}`,
+      count: furniture.length,
+      summary: c.furniture.detail,
       href: `/${locale}/items`,
       bgClass: "bg-block-honey",
-      cdnIconUrl: furnitureIcon,
+      cdnIconUrl: getIconUrl(furniture[0]),
     },
     {
       id: "furniture-sets",
       title: c.furnitureSets.title,
-      subtitle: `${furnitureSets.length} ${u} · ${c.furnitureSets.detail}`,
+      count: furnitureSets.length,
+      summary: c.furnitureSets.detail,
       href: `/${locale}/items?tab=furniture-set`,
       bgClass: "bg-block-sage",
       svgIcon: "furniture-sets",
@@ -393,15 +378,17 @@ export default async function HomePage({
     {
       id: "clothing",
       title: c.clothing.title,
-      subtitle: `${clothing.length} ${u} · ${c.clothing.detail}`,
+      count: clothing.length,
+      summary: c.clothing.detail,
       href: `/${locale}/items?tab=clothing`,
       bgClass: "bg-block-honey",
-      cdnIconUrl: clothingIcon,
+      cdnIconUrl: getIconUrl(clothing[0]),
     },
     {
       id: "outfit-sets",
       title: c.outfitSets.title,
-      subtitle: `${outfitSets.length} ${u} · ${c.outfitSets.detail}`,
+      count: outfitSets.length,
+      summary: c.outfitSets.detail,
       href: `/${locale}/items?tab=outfit-set`,
       bgClass: "bg-block-blue",
       svgIcon: "outfit-sets",
@@ -409,31 +396,35 @@ export default async function HomePage({
     {
       id: "recipes",
       title: c.recipes.title,
-      subtitle: `${recipes.length} ${u} · ${c.recipes.detail}`,
+      count: recipes.length,
+      summary: c.recipes.detail,
       href: `/${locale}/items?tab=recipe`,
       bgClass: "bg-block-honey",
-      cdnIconUrl: recipeIcon,
+      cdnIconUrl: getIconUrl(recipes[0]),
     },
     {
       id: "items",
       title: c.items.title,
-      subtitle: `${generalItems.length} ${u} · ${c.items.detail}`,
+      count: generalItems.length,
+      summary: c.items.detail,
       href: `/${locale}/items?tab=item`,
       bgClass: "bg-block-blue",
-      cdnIconUrl: generalItemIcon,
+      cdnIconUrl: getIconUrl(generalItems[0]),
     },
     {
       id: "starsea",
       title: c.starsea.title,
-      subtitle: `${planetoids.length} ${u} · ${c.starsea.detail}`,
+      count: planetoids.length,
+      summary: c.starsea.detail,
       href: `/${locale}/world?tab=planetoid`,
       bgClass: "bg-block-honey",
-      cdnIconUrl: planetoidIcon,
+      cdnIconUrl: getIconUrl(planetoids[0]),
     },
     {
       id: "islets",
       title: c.islets.title,
-      subtitle: `${islets.length} ${u} · ${c.islets.detail}`,
+      count: islets.length,
+      summary: c.islets.detail,
       href: `/${locale}/world?tab=islet`,
       bgClass: "bg-block-sage",
       svgIcon: "islets",
@@ -441,7 +432,8 @@ export default async function HomePage({
     {
       id: "starsea-call",
       title: c.starseaCall.title,
-      subtitle: `${banners.length} ${u} · ${c.starseaCall.detail}`,
+      count: banners.length,
+      summary: c.starseaCall.detail,
       href: `/${locale}/world?tab=banner`,
       bgClass: "bg-block-lavender",
       svgIcon: "starsea-call",
@@ -449,7 +441,8 @@ export default async function HomePage({
     {
       id: "shops",
       title: c.shops.title,
-      subtitle: `${shops.length} ${u} · ${c.shops.detail}`,
+      count: shops.length,
+      summary: c.shops.detail,
       href: `/${locale}/world?tab=shop`,
       bgClass: "bg-block-honey",
       svgIcon: "shops",
@@ -457,15 +450,17 @@ export default async function HomePage({
     {
       id: "currencies",
       title: c.currencies.title,
-      subtitle: `${currencies.length} ${u} · ${c.currencies.detail}`,
+      count: currencies.length,
+      summary: c.currencies.detail,
       href: `/${locale}/items?tab=currency`,
       bgClass: "bg-block-sage",
-      cdnIconUrl: currencyIcon,
+      cdnIconUrl: getIconUrl(currencies[0]),
     },
     {
       id: "market",
       title: c.market.title,
-      subtitle: `${calendar.market.length} ${u} · ${c.market.detail}`,
+      count: calendar.market.length,
+      summary: c.market.detail,
       href: `/${locale}/calendar?tab=market`,
       bgClass: "bg-block-sage",
       svgIcon: "market",
@@ -473,7 +468,8 @@ export default async function HomePage({
     {
       id: "calendar",
       title: c.calendar.title,
-      subtitle: `${calendar.seasons.length} ${u} · ${c.calendar.detail}`,
+      count: calendar.seasons.length,
+      summary: c.calendar.detail,
       href: `/${locale}/calendar?tab=calendar`,
       bgClass: "bg-block-sage",
       svgIcon: "calendar",
@@ -481,7 +477,8 @@ export default async function HomePage({
     {
       id: "news",
       title: c.news.title,
-      subtitle: `${news.length} ${u} · ${c.news.detail}`,
+      count: news.length,
+      summary: c.news.detail,
       href: `/${locale}/news`,
       bgClass: "bg-block-sage",
       svgIcon: "news",
@@ -489,21 +486,22 @@ export default async function HomePage({
     {
       id: "systems",
       title: c.systems.title,
-      subtitle: `${c.systems.detail} · ${soon}`,
+      summary: `${c.systems.detail} · ${soon}`,
       bgClass: "bg-block-sage",
       svgIcon: "systems",
     },
     {
       id: "data",
       title: c.data.title,
-      subtitle: `${c.data.detail} · ${soon}`,
+      summary: `${c.data.detail} · ${soon}`,
       bgClass: "bg-block-honey",
       svgIcon: "data",
     },
     {
       id: "guides",
       title: c.guides.title,
-      subtitle: `${guides.length} ${u} · ${c.guides.detail}`,
+      count: guides.length,
+      summary: c.guides.detail,
       href: `/${locale}/guides`,
       bgClass: "bg-block-sage",
       svgIcon: "guides",
@@ -511,14 +509,14 @@ export default async function HomePage({
     {
       id: "tools",
       title: c.tools.title,
-      subtitle: `${c.tools.detail} · ${soon}`,
+      summary: `${c.tools.detail} · ${soon}`,
       bgClass: "bg-block-sage",
       svgIcon: "tools",
     },
     {
       id: "changelog",
       title: c.changelog.title,
-      subtitle: `${c.changelog.detail} · ${soon}`,
+      summary: `${c.changelog.detail} · ${soon}`,
       bgClass: "bg-block-sage",
       svgIcon: "changelog",
     },
@@ -526,6 +524,7 @@ export default async function HomePage({
 
   return (
     <div className="bg-cream-dots text-ink-primary">
+      {/* 1. Pembuka malam */}
       <section
         id="pembuka"
         className="bg-night-stars -mt-18 pt-30 pb-12 text-star-white sm:pt-32 lg:-mt-22 lg:pt-36 lg:pb-16"
@@ -567,6 +566,7 @@ export default async function HomePage({
 
       <WaveDivider variant="night-to-cream" />
 
+      {/* 2. Jelajahi wiki */}
       <section
         id="kategori"
         className="scroll-mt-24 mx-auto max-w-[1180px] space-y-6 px-4 py-10 sm:px-6 lg:px-10 lg:py-14"
@@ -584,66 +584,63 @@ export default async function HomePage({
           <div className="divider-dotted-cream" aria-hidden="true" />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 lg:grid-cols-4">
           {browseCards.map((card) => (
-            <GameCard
+            <CategoryCard
               key={card.id}
+              title={card.title}
+              count={card.count}
+              summary={card.summary}
+              unitLabel={u}
               href={card.href}
-              className={`flex items-center gap-3.5 p-4 ${
-                card.href ? "" : "opacity-90"
-              }`}
-            >
-              {card.cdnIconUrl ? (
-                <ItemIcon
-                  src={card.cdnIconUrl}
-                  name={card.title}
-                  size="sm"
-                  bgClass={card.bgClass}
-                  decorative
-                />
-              ) : (
-                <span
-                  className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-slot ${card.bgClass}`}
-                >
-                  {card.svgIcon && <CustomCategorySvgIcon kind={card.svgIcon} />}
-                </span>
-              )}
-
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="truncate text-base font-black italic text-ink-primary">
-                  {card.title}
-                </p>
-                <p className="line-clamp-2 text-xs font-bold leading-snug text-ink-secondary">
-                  {card.subtitle}
-                </p>
-              </div>
-            </GameCard>
+              disabled={!card.href}
+              iconBgClass={card.bgClass}
+              icon={
+                card.cdnIconUrl ? (
+                  <ItemIcon
+                    src={card.cdnIconUrl}
+                    name={card.title}
+                    size="sm"
+                    bgClass="bg-transparent"
+                    decorative
+                  />
+                ) : card.svgIcon ? (
+                  <CustomCategorySvgIcon kind={card.svgIcon} />
+                ) : undefined
+              }
+            />
           ))}
         </div>
       </section>
 
+      {/* 3. Kalender & Reset Harian */}
       <section
-        id="item-pilihan"
-        className="scroll-mt-24 bg-block-honey py-10 text-ink-primary lg:py-14"
+        id="kalender-reset"
+        className="scroll-mt-24 mx-auto max-w-[1180px] space-y-6 px-4 py-8 sm:px-6 lg:px-10 lg:py-12"
       >
-        <div className="mx-auto max-w-[1180px] space-y-6 px-4 sm:px-6 lg:px-10">
-          <div className="space-y-2">
-            <h2 className="text-2xl font-black italic text-ink-primary sm:text-3xl">
-              {messages.featuredItems.heading}
-            </h2>
-            <p className="text-sm font-bold text-ink-primary">
-              {messages.featuredItems.subheading}
-            </p>
-            <div className="divider-dotted-cream" aria-hidden="true" />
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-block h-5 w-5 shrink-0 rounded-badge bg-leaf"
+          />
+          <h2 className="text-2xl font-black italic text-ink-primary sm:text-3xl">
+            {messages.calendarReset.heading}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="min-w-0 space-y-5 lg:col-span-5">
+            <ResetCountdown locale={locale} />
+            <NextBirthdayCard entries={birthdayEntries} locale={locale} />
           </div>
 
-          <HomeFeaturedItems
-            items={featuredItems}
-            messages={messages.featuredItems}
-          />
+          <div className="min-w-0 lg:col-span-7">
+            <BirthdayCalendar entries={birthdayEntries} locale={locale} />
+          </div>
         </div>
       </section>
 
+      {/* 4. Terbaru */}
       <section
         id="terbaru"
         className="scroll-mt-24 mx-auto max-w-[1180px] space-y-6 px-4 py-10 sm:px-6 lg:px-10 lg:py-14"
@@ -658,9 +655,10 @@ export default async function HomePage({
         <HomeLatestSection
           messages={messages.latest}
           slides={latestSlides}
-          newsRows={latestNewsRows}
+          allRows={latestAllRows}
           guideRows={latestGuideRows}
           updateRows={latestUpdateRows}
+          eventRows={latestEventRows}
           newsHref={`/${locale}/news`}
           guidesHref={`/${locale}/guides`}
         />
@@ -668,6 +666,7 @@ export default async function HomePage({
 
       <WaveDivider variant="cream-to-night" />
 
+      {/* 5. Sorotan NPC */}
       <section
         id="sorotan-npc"
         className="scroll-mt-24 bg-night-stars pt-10 pb-24 text-star-white sm:pt-14 sm:pb-28"

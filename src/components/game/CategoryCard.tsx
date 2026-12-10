@@ -11,7 +11,7 @@ export type CategorySvgIconName =
 
 export interface CategoryCardProps {
   title: string;
-  count: number;
+  count?: number;
   summary: string;
   unitLabel?: string;
   icon?: ReactNode;
@@ -196,10 +196,16 @@ export function CategoryCard({
           {title}
         </p>
         <p className="line-clamp-2 text-xs font-bold leading-snug text-ink-secondary">
-          <span className="tabular-nums">
-            {count} {unitLabel}
-          </span>{" "}
-          · {summary}
+          {count !== undefined ? (
+            <>
+              <span className="tabular-nums">
+                {count} {unitLabel}
+              </span>{" "}
+              · {summary}
+            </>
+          ) : (
+            summary
+          )}
         </p>
       </div>
     </GameCard>
