@@ -510,7 +510,17 @@ export interface NeighborsMessages {
   giftsHeading: string;
   lovedGiftsHeading: string;
   dislikedGiftsHeading: string;
+  giftsEmptyTitle: string;
+  giftsEmptyDescription: string;
+  relationsHeading: string;
   preferencesHeading: string;
+  unrecordedDisclosureSuffix: string;
+  expertSkillLabel: string;
+  hobbySkillLabel: string;
+  nicknamesLabel: string;
+  recipeCardAction: string;
+  outfitCardAction: string;
+  neighborNavAria: string;
   stats: {
     role: string;
     birthday: string;
@@ -522,6 +532,8 @@ export interface NeighborsMessages {
     bffOutfit: string;
     lucaFruit: string;
     seasonal: string;
+    englishVoice: string;
+    japaneseVoice: string;
   };
   preferences: {
     alsoLikes: string;
@@ -555,11 +567,21 @@ const NEIGHBORS_MESSAGES: Record<Locale, NeighborsMessages> = {
     backToNeighbors: "Kembali ke Daftar Tetangga",
     pickerLabel: "Pilih tetangga untuk pratinjau",
     illustrationCaption: "Placeholder ilustrasi tetangga",
-    profileHeading: "Profil Tetangga",
+    profileHeading: "Profil",
     giftsHeading: "Hadiah dan Relasi",
     lovedGiftsHeading: "Hadiah yang Disukai",
     dislikedGiftsHeading: "Hadiah yang Tidak Disukai",
+    giftsEmptyTitle: "Belum ada hadiah tercatat",
+    giftsEmptyDescription: "Daftar hadiah favorit tetangga ini belum tersedia di data katalog.",
+    relationsHeading: "Hubungan & Rahasia",
     preferencesHeading: "Preferensi Lainnya",
+    unrecordedDisclosureSuffix: "info belum tercatat",
+    expertSkillLabel: "Keahlian",
+    hobbySkillLabel: "Hobi",
+    nicknamesLabel: "Nama panggilan untukmu",
+    recipeCardAction: "Lihat resep",
+    outfitCardAction: "Lihat pakaian",
+    neighborNavAria: "Navigasi antar tetangga",
     stats: {
       role: "Peran",
       birthday: "Ulang Tahun",
@@ -571,6 +593,8 @@ const NEIGHBORS_MESSAGES: Record<Locale, NeighborsMessages> = {
       bffOutfit: "BFF Outfit",
       lucaFruit: "Luca Fruit",
       seasonal: "Tetangga Musiman",
+      englishVoice: "Pengisi Suara EN",
+      japaneseVoice: "Pengisi Suara JP",
     },
     preferences: {
       alsoLikes: "Juga menyukai",
@@ -602,11 +626,21 @@ const NEIGHBORS_MESSAGES: Record<Locale, NeighborsMessages> = {
     backToNeighbors: "Back to Neighbors",
     pickerLabel: "Choose a neighbor to preview",
     illustrationCaption: "Neighbor illustration placeholder",
-    profileHeading: "Neighbor Profile",
+    profileHeading: "Profile",
     giftsHeading: "Gifts and Relations",
     lovedGiftsHeading: "Loved Gifts",
     dislikedGiftsHeading: "Disliked Gifts",
+    giftsEmptyTitle: "No gifts recorded yet",
+    giftsEmptyDescription: "Favorite gifts for this neighbor are not recorded in catalog data yet.",
+    relationsHeading: "Relations & Secrets",
     preferencesHeading: "Other Preferences",
+    unrecordedDisclosureSuffix: "unrecorded details",
+    expertSkillLabel: "Expert",
+    hobbySkillLabel: "Enthusiast",
+    nicknamesLabel: "Nicknames for you",
+    recipeCardAction: "View recipe",
+    outfitCardAction: "View outfit",
+    neighborNavAria: "Neighbor navigation",
     stats: {
       role: "Role",
       birthday: "Birthday",
@@ -618,6 +652,8 @@ const NEIGHBORS_MESSAGES: Record<Locale, NeighborsMessages> = {
       bffOutfit: "BFF Outfit",
       lucaFruit: "Luca Fruit",
       seasonal: "Seasonal Neighbor",
+      englishVoice: "English Voice",
+      japaneseVoice: "Japanese Voice",
     },
     preferences: {
       alsoLikes: "Also likes",

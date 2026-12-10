@@ -55,6 +55,11 @@ describe("kontras warna WCAG AA (>= 4,5:1) untuk Kualitas dan blok warna bagian"
         `Kontras blok ${block.name} (${block.textHex} di atas ${block.bgHex}) = ${ratio.toFixed(2)}:1`,
       ).toBeGreaterThanOrEqual(4.5);
     }
+
+    // Pastikan warna latar ulang tahun kalender juga sinkron dengan @theme dan lulus >= 4,5:1 terhadap teks utama.
+    const calBg = readCssTokenHex("calendar-birthday-bg");
+    const inkPrimary = readCssTokenHex("ink-primary");
+    expect(getContrastRatio(inkPrimary, calBg)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("token lama tanpa border sudah dihapus dari globals.css dan tidak ada hex mentah di komponen game", () => {

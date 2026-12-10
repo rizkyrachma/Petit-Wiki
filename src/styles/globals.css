@@ -43,6 +43,10 @@
   --color-form-blue: #3f83f8;
   --color-button-dark: #141414;
 
+  /* Kalender ulang tahun */
+  --color-calendar-birthday-bg: #fde6ef;
+  --color-calendar-birthday-accent: #f06fa0;
+
   /* Kualitas item (DESIGN.md 6.10: isian badge, teks/titik, dan tint kotak ikon) */
   --color-quality-common-bg: #e6d9bc;
   --color-quality-common-text: #5c3d26;
@@ -229,6 +233,24 @@
     inset 0 2px 0 var(--color-cream-light),
     0 6px 0 var(--color-cream-light),
     0 12px 0 rgba(150, 130, 95, 0.28);
+}
+
+@utility shadow-cell-today {
+  box-shadow: inset 0 0 0 2px var(--color-yellow-primary);
+}
+
+@utility shadow-cell-birthday {
+  box-shadow: inset 0 0 0 2px var(--color-calendar-birthday-accent);
+}
+
+@utility chip-zero-fill {
+  background-color: var(--color-cream-card);
+  box-shadow: inset 0 0 0 1.5px var(--color-cream-divider);
+  background-image: radial-gradient(
+    rgb(150 130 95 / 0.22) 1px,
+    transparent 1.25px
+  );
+  background-size: 8px 8px;
 }
 
 @keyframes quality-shimmer {

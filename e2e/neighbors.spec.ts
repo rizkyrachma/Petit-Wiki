@@ -114,8 +114,34 @@ test.describe("Halaman /neighbors dan /neighbors/[slug]", () => {
     await expect(page.getByRole("heading", { name: "Manna" })).toBeVisible();
     await expect(page.locator("body")).toContainText("Aktris Laga");
     await expect(page.locator("body")).toContainText("22 Februari");
-    const giftLink = page.locator("a[href^='/id/items/']").first();
+    const giftLink = page.locator("#hadiah a[href^='/id/items/']").first();
     await expect(giftLink).toBeVisible();
+
+    // Verifikasi poin 2, 4, 5, 6, 8 di desktop 1280px:
+    // - Profil di kanan Hadiah; tidak mengulang Ulang Tahun / Peran; awalan "Resep Rahasia:" dibuang.
+    const hadiahBox = await page.locator("#hadiah").boundingBox();
+    const profilBox = await page.locator("#profil").boundingBox();
+    expect((profilBox?.x ?? 0)).toBeGreaterThan((hadiahBox?.x ?? 0) + 100);
+    const profilText = await page.locator("#profil").innerText();
+    expect(profilText).not.toContain("22 Februari");
+    expect(profilText).not.toContain("Aktris Laga");
+    await expect(page.locator("#profil summary")).toContainText("info belum tercatat");
+
+    // Hubungan & Rahasia: chip Keahlian & Hobi, kartu Resep Rahasia bertaut (tanpa awalan), kartu BFF Outfit bertaut.
+    const hubunganText = await page.locator("#hubungan").innerText();
+    expect(hubunganText).not.toContain("Resep Rahasia:");
+    await expect(
+      page.locator("#hubungan a[href='/id/items/recipe/crimson-tassel-peach-bun']"),
+    ).toBeVisible();
+    await expect(
+      page.locator("#hubungan a[href='/id/items/clothing/crimson-tasseled-master-bff-outfit']"),
+    ).toBeVisible();
+
+    // Navigasi bawah Tetangga sebelumnya & berikutnya.
+    await expect(
+      page.locator("nav[aria-label='Navigasi antar tetangga'] a"),
+    ).toHaveCount(2);
+
     await page.waitForLoadState("networkidle");
 
     await page.screenshot({
@@ -123,10 +149,19 @@ test.describe("Halaman /neighbors dan /neighbors/[slug]", () => {
       fullPage: true,
     });
 
-    // Cek NPC dengan nilai kosong di halaman detail tetap menampilkan "Belum tercatat".
+    // Cek NPC tanpa hadiah & banyak nilai kosong (Glenn): tampil empty state hadiah + disclosure "info belum tercatat".
     await page.goto("/id/neighbors/glenn", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: "Glenn" })).toBeVisible();
-    await expect(page.locator("body")).toContainText("Belum tercatat");
+    await expect(page.locator("#hadiah")).toContainText("Belum ada hadiah tercatat");
+    const glennSummary = page.locator("#profil summary");
+    await expect(glennSummary).toContainText("info belum tercatat");
+    await glennSummary.click();
+    await expect(page.locator("#profil")).toContainText("Belum tercatat");
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "neighbor-glenn-1280.png"),
+      fullPage: true,
+    });
 
     // Cek locale /en untuk daftar dan detail.
     await page.goto("/en/neighbors", { waitUntil: "networkidle" });
@@ -138,7 +173,7 @@ test.describe("Halaman /neighbors dan /neighbors/[slug]", () => {
     await expect(page.getByRole("heading", { name: "Manna" })).toBeVisible();
     await expect(page.locator("body")).toContainText("Action Actor");
     await expect(page.locator("body")).toContainText("February 22");
-    await expect(page.locator("a[href^='/en/items/']").first()).toBeVisible();
+    await expect(page.locator("#hadiah a[href^='/en/items/']").first()).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });
@@ -172,6 +207,21 @@ test.describe("Halaman /neighbors dan /neighbors/[slug]", () => {
           overflow.scrollWidth,
           `Overflow horizontal pada ${route.path} ${vp.label}`,
         ).toBeLessThanOrEqual(overflow.clientWidth);
+
+        if (route.path === "/id/neighbors/manna" && (vp.label === "360-potret" || vp.label === "768")) {
+          // Di bawah 900px: avatar hero di atas nama, dan urutan tumpukan Hadiah -> Profil -> Hubungan -> Preferensi.
+          const heroAvatarBox = await page.locator("section.bg-night-stars img[alt='Manna']").boundingBox();
+          const h1Box = await page.locator("h1").boundingBox();
+          expect(heroAvatarBox?.y ?? 9999).toBeLessThan(h1Box?.y ?? 0);
+
+          const yHadiah = (await page.locator("#hadiah").boundingBox())?.y ?? 0;
+          const yProfil = (await page.locator("#profil").boundingBox())?.y ?? 0;
+          const yHubungan = (await page.locator("#hubungan").boundingBox())?.y ?? 0;
+          const yPreferensi = (await page.locator("#preferensi").boundingBox())?.y ?? 0;
+          expect(yHadiah).toBeLessThan(yProfil);
+          expect(yProfil).toBeLessThan(yHubungan);
+          expect(yHubungan).toBeLessThan(yPreferensi);
+        }
 
         if (vp.label === "360-potret") {
           if (route.path === "/id/neighbors") {

@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { getInitials } from "@/lib/format";
 import type { IconSize, IconVisualState } from "@/components/game/ItemIcon";
 
-export type NpcAvatarSize = IconSize | "dock" | "dock-active" | "hero";
+export type NpcAvatarSize =
+  | IconSize
+  | "dock"
+  | "dock-active"
+  | "hero"
+  | "profile";
 
 const SIZE_PX: Record<NpcAvatarSize, number> = {
   xs: 28,
@@ -14,6 +19,7 @@ const SIZE_PX: Record<NpcAvatarSize, number> = {
   dock: 52,
   "dock-active": 76,
   hero: 112,
+  profile: 160,
 };
 
 const SIZE_CLASS: Record<NpcAvatarSize, string> = {
@@ -24,6 +30,7 @@ const SIZE_CLASS: Record<NpcAvatarSize, string> = {
   dock: "h-[52px] w-[52px] text-xs p-1",
   "dock-active": "h-[76px] w-[76px] text-lg p-1",
   hero: "h-28 w-28 text-3xl p-1.5",
+  profile: "h-40 w-40 text-4xl p-2",
 };
 
 export interface NpcAvatarProps {
