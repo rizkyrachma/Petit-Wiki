@@ -60,9 +60,12 @@ test.describe("Beranda /[locale] dan layout global", () => {
     expect(yKalender).toBeLessThan(yTerbaru);
     expect(yTerbaru).toBeLessThan(yNpc);
 
-    // Kalender & Reset Harian memakai data nyata (ResetCountdown + NextBirthdayCard + BirthdayCalendar).
+    // Kalender & Reset Harian: ResetCountdown aktif menampilkan format jj:mm:dd dan jam reset lokal.
     const calSection = page.locator("#kalender-reset");
     await expect(calSection).toContainText("Reset Server Harian");
+    const activeReset = calSection.locator("[data-reset-state='active']");
+    await expect(activeReset).toBeVisible();
+    await expect(activeReset).toContainText("Reset ");
     await expect(calSection).toContainText("Ulang tahun berikutnya");
     await expect(calSection).toContainText("Sen");
 
@@ -196,5 +199,74 @@ test.describe("Beranda /[locale] dan layout global", () => {
         });
       }
     }
+  });
+
+  test("membuktikan ResetCountdown & BirthdayCalendar menghitung di browser dengan tanggal palsu di 360, 768, 1280 px", async ({
+    page,
+  }) => {
+    // 1. Vektor uji 2026-12-10T12:00:00Z -> Asia 10:00:00, Eropa 17:00:00, Amerika 23:00:00, tanpa overflow di 360/768/1280px.
+    await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
+    await page.goto("/id", { waitUntil: "networkidle" });
+    const calSection = page.locator("#kalender-reset");
+
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(
+        calSection.locator("[data-reset-region='asia']"),
+      ).toContainText("10:00:00");
+      await expect(
+        calSection.locator("[data-reset-region='europe']"),
+      ).toContainText("17:00:00");
+      await expect(
+        calSection.locator("[data-reset-region='america']"),
+      ).toContainText("23:00:00");
+      await expect(
+        calSection.locator("[data-reset-region='asia']"),
+      ).toContainText(/Reset \d{2}:\d{2}/);
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(
+        overflow.scrollWidth,
+        `Overflow horizontal pada Beranda dengan ResetCountdown di ${width}px`,
+      ).toBeLessThanOrEqual(overflow.clientWidth);
+    }
+
+    // 2. Tepat pada 2026-12-10T22:00:00Z -> Asia 'Baru saja reset', Eropa 07:00:00, Amerika 13:00:00.
+    await page.clock.setFixedTime(new Date("2026-12-10T22:00:00Z"));
+    await page.goto("/id", { waitUntil: "networkidle" });
+    await expect(
+      calSection.locator("[data-reset-region='asia']"),
+    ).toContainText("Baru saja reset");
+    await expect(
+      calSection.locator("[data-reset-region='europe']"),
+    ).toContainText("07:00:00");
+    await expect(
+      calSection.locator("[data-reset-region='america']"),
+    ).toContainText("13:00:00");
+
+    // 3. Pergantian tahun 30 Desember 2026 -> Rebella (9 Feb) 41 hari lagi, sel 30 Des aktif hari ini.
+    await page.clock.setFixedTime(new Date(2026, 11, 30, 12, 0, 0));
+    await page.goto("/id", { waitUntil: "networkidle" });
+    await expect(calSection).toContainText("Desember 2026");
+    await expect(calSection.locator("[data-date-key='2026-12-30']")).toHaveAttribute(
+      "data-today",
+      "true",
+    );
+    await expect(calSection).toContainText("Rebella");
+    await expect(calSection).toContainText("41 hari lagi");
+
+    // 4. Tahun kabisat 29 Februari 2028 -> Februari 2028 tampil sel 29 aktif hari ini, Trixie (1 Apr) 32 hari lagi.
+    await page.clock.setFixedTime(new Date(2028, 1, 29, 12, 0, 0));
+    await page.goto("/id", { waitUntil: "networkidle" });
+    await expect(calSection).toContainText("Februari 2028");
+    await expect(calSection.locator("[data-date-key='2028-02-29']")).toHaveAttribute(
+      "data-today",
+      "true",
+    );
+    await expect(calSection).toContainText("Trixie");
+    await expect(calSection).toContainText("32 hari lagi");
   });
 });

@@ -128,22 +128,24 @@ export function NextBirthdayCard({
       <GameCard
         className={`flex min-h-22 items-center justify-between gap-4 p-4 ${className}`.trim()}
       >
-        <div className="flex items-center gap-3.5">
-          <span
-            aria-hidden="true"
-            className="skeleton-cream h-12 w-12 shrink-0 rounded-pill"
-          />
-          <div className="space-y-1.5">
-            <p className="text-xs font-extrabold text-ink-secondary">{resolvedHeading}</p>
+        <div aria-busy="true" className="flex w-full items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
             <span
               aria-hidden="true"
-              className="skeleton-cream block h-4 w-32 rounded-pill"
+              className="skeleton-cream h-12 w-12 shrink-0 rounded-pill"
             />
+            <div className="space-y-1.5">
+              <p className="text-xs font-extrabold text-ink-secondary">{resolvedHeading}</p>
+              <span
+                aria-hidden="true"
+                className="skeleton-cream block h-4 w-32 rounded-pill"
+              />
+            </div>
           </div>
+          <span className="inline-flex min-h-10 items-center rounded-pill bg-cream-bg px-4 text-xs font-extrabold text-ink-secondary">
+            ...
+          </span>
         </div>
-        <span className="inline-flex min-h-9 items-center rounded-pill bg-cream-bg px-3.5 text-xs font-extrabold text-ink-secondary">
-          ...
-        </span>
       </GameCard>
     );
   }
@@ -225,8 +227,8 @@ export function BirthdayCalendar({
   );
   const resolvedToday = referenceDate ?? parseDayKey(clientDayKey);
 
-  const fallbackYear = initialYear ?? resolvedToday?.getFullYear() ?? 2026;
-  const fallbackMonth = initialMonth ?? (resolvedToday ? resolvedToday.getMonth() + 1 : 12);
+  const isClientHydrated = Boolean(resolvedToday);
+  const canRenderFixedMonth = Boolean(initialYear && initialMonth);
 
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedCell, setSelectedCell] = useState<{
@@ -244,6 +246,72 @@ export function BirthdayCalendar({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedCell]);
+
+  if (!isClientHydrated && !canRenderFixedMonth) {
+    return (
+      <GameCard className={`relative space-y-4 p-4 sm:p-5 ${className}`.trim()}>
+        <div aria-busy="true" className="space-y-4">
+          <div className="flex items-center justify-between gap-2.5">
+            <span
+              aria-hidden="true"
+              className="skeleton-cream h-11 w-11 shrink-0 rounded-pill"
+            />
+            <span
+              aria-hidden="true"
+              className="skeleton-cream h-11 flex-1 rounded-pill"
+            />
+            <span
+              aria-hidden="true"
+              className="skeleton-cream h-11 w-11 shrink-0 rounded-pill"
+            />
+          </div>
+
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+            {WEEKDAYS_MON_FIRST[locale].map((dayName) => (
+              <div
+                key={dayName}
+                className="rounded-pill bg-cream-bg py-1.5 text-center text-xs font-extrabold text-ink-primary"
+              >
+                {dayName}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2" aria-hidden="true">
+            {Array.from({ length: 35 }, (_, idx) => (
+              <div
+                key={idx}
+                className="skeleton-cream min-h-15 rounded-badge opacity-60 sm:min-h-18"
+              />
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-bold text-ink-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3.5 w-3.5 rounded-pill bg-calendar-birthday-bg shadow-cell-birthday"
+              />
+              <span>{isEn ? "Neighbor birthday" : "Ulang tahun tetangga"}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3.5 w-3.5 rounded-pill bg-yellow-soft shadow-cell-today"
+              />
+              <span>{isEn ? "Today" : "Hari ini"}</span>
+            </span>
+            <span>
+              {isEn ? "Tap a date to view names" : "Ketuk tanggal untuk melihat nama"}
+            </span>
+          </div>
+        </div>
+      </GameCard>
+    );
+  }
+
+  const fallbackYear = initialYear ?? resolvedToday!.getFullYear();
+  const fallbackMonth = initialMonth ?? resolvedToday!.getMonth() + 1;
 
   const viewDate = new Date(fallbackYear, fallbackMonth - 1 + monthOffset, 1);
   const viewYear = viewDate.getFullYear();
@@ -326,6 +394,8 @@ export function BirthdayCalendar({
             return (
               <div
                 key={cell.dateKey}
+                data-date-key={cell.dateKey}
+                data-today={isRealToday ? "true" : undefined}
                 className={`${baseCellClass} ${toneClass}`}
               >
                 <span className="text-xs font-extrabold tabular-nums">
@@ -347,6 +417,8 @@ export function BirthdayCalendar({
             <button
               key={cell.dateKey}
               type="button"
+              data-date-key={cell.dateKey}
+              data-today={isRealToday ? "true" : undefined}
               aria-label={cellAriaLabel}
               aria-expanded={isSelected}
               onClick={() =>

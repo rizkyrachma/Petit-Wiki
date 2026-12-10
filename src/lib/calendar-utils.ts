@@ -183,44 +183,64 @@ export function buildMonthGrid(
 }
 
 /**
- * Menghitung sisa milidetik menuju reset harian berikutnya pada zona waktu offset tetap (UTC+offsetMinutes).
- * Mengembalikan { remainingMs, justReset } di mana justReset bernilai true selama noticeWindowMs setelah reset.
+ * Menghitung sisa milidetik menuju reset harian berikutnya murni dalam UTC.
+ * Sisa waktu selalu berada dalam rentang (0, 24 jam] saat tidak dalam jendela pemberitahuan reset.
+ * Saat tepat atau sesaat setelah reset (dalam noticeWindowMs), justReset bernilai true.
  */
 export function getResetCountdownState(
   nowMs: number,
-  utcOffsetMinutes: number,
-  resetHour: number,
-  resetMinute: number,
+  resetUtcHour: number,
+  resetUtcMinute: number,
   noticeWindowMs: number,
-): { remainingMs: number; justReset: boolean } {
-  const offsetMs = utcOffsetMinutes * 60_000;
-  const shiftedMs = nowMs + offsetMs;
-  const shiftedDate = new Date(shiftedMs);
-
-  const resetTodayShiftedMs = Date.UTC(
-    shiftedDate.getUTCFullYear(),
-    shiftedDate.getUTCMonth(),
-    shiftedDate.getUTCDate(),
-    resetHour,
-    resetMinute,
+): { remainingMs: number; justReset: boolean; nextResetUtcMs: number } {
+  const nowDate = new Date(nowMs);
+  const resetTodayUtcMs = Date.UTC(
+    nowDate.getUTCFullYear(),
+    nowDate.getUTCMonth(),
+    nowDate.getUTCDate(),
+    resetUtcHour,
+    resetUtcMinute,
     0,
     0,
   );
 
-  const elapsedSinceResetToday = shiftedMs - resetTodayShiftedMs;
-  if (elapsedSinceResetToday >= 0 && elapsedSinceResetToday < noticeWindowMs) {
-    return { remainingMs: 0, justReset: true };
+  const elapsed =
+    (((nowMs - resetTodayUtcMs) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY;
+
+  if (noticeWindowMs > 0 && elapsed < noticeWindowMs) {
+    return {
+      remainingMs: 0,
+      justReset: true,
+      nextResetUtcMs: nowMs - elapsed + MS_PER_DAY,
+    };
   }
 
-  const nextResetShiftedMs =
-    shiftedMs < resetTodayShiftedMs
-      ? resetTodayShiftedMs
-      : resetTodayShiftedMs + MS_PER_DAY;
-
+  const remainingMs = elapsed === 0 ? MS_PER_DAY : MS_PER_DAY - elapsed;
   return {
-    remainingMs: Math.max(0, nextResetShiftedMs - shiftedMs),
+    remainingMs,
     justReset: false,
+    nextResetUtcMs: nowMs + remainingMs,
   };
+}
+
+/**
+ * Memformat instan reset berikutnya dalam zona waktu perangkat pengunjung memakai format 24 jam (h23).
+ */
+export function formatLocalResetTime(
+  nextResetDate: Date,
+  locale: "id" | "en" = "id",
+  timeZone?: string,
+): string {
+  const formatted = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "short",
+    ...(timeZone ? { timeZone } : {}),
+  }).format(nextResetDate);
+
+  // Samakan pemisah jam menjadi tanda titik dua (mis. 05.00 WIB -> 05:00 WIB) agar seragam.
+  return formatted.replace(/(\d{2})\.(\d{2})/, "$1:$2");
 }
 
 export function formatHms(remainingMs: number): {

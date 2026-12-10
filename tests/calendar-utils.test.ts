@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildMonthGrid,
   daysUntilBirthday,
@@ -8,6 +8,42 @@ import {
   isBirthdayOnDate,
   isLeapYear,
 } from "@/lib/calendar-utils";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("calendar-utils: tanggal palsu sistem (zona waktu perangkat)", () => {
+  it("menghitung ulang tahun lintas tahun dan 29 Februari otomatis dari jam sistem palsu", () => {
+    vi.useFakeTimers();
+
+    // Pergantian tahun: 30 Desember 2026 menuju 1 Januari (2 hari) dan 9 Februari (41 hari).
+    vi.setSystemTime(new Date(2026, 11, 30, 10, 0, 0));
+    expect(daysUntilBirthday({ day: 1, month: 1 })).toBe(2);
+    expect(daysUntilBirthday({ day: 9, month: 2 })).toBe(41);
+    const decGrid = buildMonthGrid(2026, 12);
+    expect(decGrid.find((c) => c.dateKey === "2026-12-30")?.isToday).toBe(true);
+
+    // Tahun kabisat 2028 tepat 29 Februari: ulang tahun 29 Feb adalah hari ini (0 hari).
+    vi.setSystemTime(new Date(2028, 1, 29, 9, 0, 0));
+    expect(daysUntilBirthday({ day: 29, month: 2 })).toBe(0);
+    expect(daysUntilBirthday({ day: 1, month: 4 })).toBe(32);
+    const feb2028Grid = buildMonthGrid(2028, 2);
+    expect(feb2028Grid.find((c) => c.dateKey === "2028-02-29")?.isToday).toBe(
+      true,
+    );
+
+    // Tahun non-kabisat 2026 tanggal 28 Februari: ulang tahun 29 Feb jatuh hari ini (0 hari).
+    vi.setSystemTime(new Date(2026, 1, 28, 9, 0, 0));
+    expect(daysUntilBirthday({ day: 29, month: 2 })).toBe(0);
+    const nextNonLeap = findNextBirthdays([
+      { id: "leap-npc", birthday: { day: 29, month: 2 } },
+      { id: "march-npc", birthday: { day: 5, month: 3 } },
+    ]);
+    expect(nextNonLeap?.daysAway).toBe(0);
+    expect(nextNonLeap?.entries[0]?.id).toBe("leap-npc");
+  });
+});
 
 describe("calendar-utils: perhitungan hari menuju ulang tahun", () => {
   it("mengembalikan 0 pada hari ulang tahun itu sendiri dan selisih hari di bulan yang sama", () => {
@@ -106,21 +142,23 @@ describe("calendar-utils: penyusunan grid bulan dimulai Senin", () => {
   });
 });
 
-describe("calendar-utils: hitung mundur reset harian", () => {
+describe("calendar-utils: hitung mundur reset harian murni UTC", () => {
   it("menghitung sisa waktu sebelum reset, status Baru saja reset, dan hari berikutnya", () => {
-    // UTC+8, reset pukul 04:00 (sama dengan 20:00 UTC hari sebelumnya).
-    const beforeReset = Date.UTC(2026, 11, 10, 19, 30, 0); // 03:30 UTC+8 -> 30 menit lagi
-    const stateBefore = getResetCountdownState(beforeReset, 8 * 60, 4, 0, 10_000);
+    // Reset Asia pukul 22:00 UTC.
+    const beforeReset = Date.UTC(2026, 11, 10, 21, 30, 0); // 30 menit lagi
+    const stateBefore = getResetCountdownState(beforeReset, 22, 0, 60_000);
     expect(stateBefore.justReset).toBe(false);
     expect(formatHms(stateBefore.remainingMs).formatted).toBe("00:30:00");
+    expect(stateBefore.nextResetUtcMs).toBe(Date.UTC(2026, 11, 10, 22, 0, 0));
 
-    const rightAtReset = Date.UTC(2026, 11, 10, 20, 0, 5); // 04:00:05 UTC+8 -> dalam jendela 10 detik
-    const stateAt = getResetCountdownState(rightAtReset, 8 * 60, 4, 0, 10_000);
+    const rightAtReset = Date.UTC(2026, 11, 10, 22, 0, 25); // dalam jendela 1 menit
+    const stateAt = getResetCountdownState(rightAtReset, 22, 0, 60_000);
     expect(stateAt.justReset).toBe(true);
+    expect(stateAt.nextResetUtcMs).toBe(Date.UTC(2026, 11, 11, 22, 0, 0));
 
-    const afterNotice = Date.UTC(2026, 11, 10, 20, 0, 15); // 04:00:15 UTC+8 -> mulai hitung 23:59:45
-    const stateAfter = getResetCountdownState(afterNotice, 8 * 60, 4, 0, 10_000);
+    const afterNotice = Date.UTC(2026, 11, 10, 22, 1, 0); // mulai hitung 23:59:00
+    const stateAfter = getResetCountdownState(afterNotice, 22, 0, 60_000);
     expect(stateAfter.justReset).toBe(false);
-    expect(formatHms(stateAfter.remainingMs).formatted).toBe("23:59:45");
+    expect(formatHms(stateAfter.remainingMs).formatted).toBe("23:59:00");
   });
 });

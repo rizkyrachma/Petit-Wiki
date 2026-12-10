@@ -771,6 +771,10 @@ export function ComponentsShowcase() {
               <ResetCountdown
                 forceJustResetRegionId={simulateJustReset ? "asia" : undefined}
               />
+              <ResetCountdown
+                regions={[]}
+                title="Reset Server (Belum Dikonfigurasi)"
+              />
               <NextBirthdayCard
                 entries={DEMO_BIRTHDAYS}
                 referenceDate={DEMO_CALENDAR_TODAY}
